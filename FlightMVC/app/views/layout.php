@@ -17,24 +17,58 @@
         
         <button class="menu-toggle" aria-label="Menu">☰</button>
         
-        <nav>
+        <nav class="nav-bar">
             <?php if (current_user()): ?>
-                <a href="/">Accueil</a>
-                <a href="/clients">Clients</a>
-                <a href="/vehicles">Véhicules</a>
-                <a href="/rentals">Contrats</a>
+                <a href="/" class="nav-item <?= $_SERVER['REQUEST_URI'] === '/' ? 'active' : '' ?>" title="Accueil">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                </a>
+                <a href="/clients" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/clients') === 0 ? 'active' : '' ?>" title="Clients">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </a>
+                <a href="/vehicles" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/vehicles') === 0 ? 'active' : '' ?>" title="Véhicules">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.92 6.01C18.72 5.42 18.16 5,17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                </a>
+                <a href="/rentals" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/rentals') === 0 ? 'active' : '' ?>" title="Contrats">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                    </svg>
+                </a>
                 <?php if (has_any_role(['manager', 'admin'])): ?>
-                    <a href="/dashboard">Dashboard</a>
+                    <a href="/dashboard" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/dashboard') === 0 ? 'active' : '' ?>" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                    </a>
                 <?php endif; ?>
                 <?php if (has_role('admin')): ?>
-                    <a href="/admin/users">Admin</a>
-                    <a href="/admin/audit">Audit</a>
-                    <a href="/trash">Corbeille</a>
+                    <a href="/admin/users" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/admin') === 0 ? 'active' : '' ?>" title="Admin">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                        </svg>
+                    </a>
                 <?php endif; ?>
             <?php else: ?>
-                <a href="/">Accueil</a>
-                <a href="/login">Connexion</a>
-                <a href="/register">Inscription</a>
+                <a href="/" class="nav-item <?= $_SERVER['REQUEST_URI'] === '/' ? 'active' : '' ?>" title="Accueil">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                </a>
+                <a href="/login" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/login') === 0 ? 'active' : '' ?>" title="Connexion">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>
+                    </svg>
+                </a>
+                <a href="/register" class="nav-item <?= strpos($_SERVER['REQUEST_URI'], '/register') === 0 ? 'active' : '' ?>" title="Inscription">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </a>
             <?php endif; ?>
         </nav>
         

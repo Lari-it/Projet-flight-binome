@@ -3,14 +3,7 @@ declare(strict_types=1);
 
 // Home
 Flight::route('GET /', function() {
-    $content = '<h1>Bienvenue - Location de Véhicules</h1>';
-    if (current_user()) {
-        $content .= '<p>Bienvenue, ' . e(current_user()['name']) . '!</p>';
-        $content .= '<p><a href="/clients">Gérer les clients</a> | <a href="/vehicles">Gérer les véhicules</a> | <a href="/rentals">Gérer les contrats</a></p>';
-    } else {
-        $content .= '<p><a href="/login">Se connecter</a> | <a href="/register">S\'inscrire</a></p>';
-    }
-    require __DIR__ . '/views/layout.php';
+    require __DIR__ . '/views/home.php';
 });
 
 // Authentication
