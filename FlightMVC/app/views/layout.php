@@ -24,6 +24,8 @@
             <?php endif; ?>
             <?php if (has_role('admin')): ?>
                 <a href="/admin/users">Administration</a> |
+                <a href="/admin/audit">Audit</a> |
+                <a href="/trash">Corbeille</a> |
             <?php endif; ?>
             <a href="/profile">Profil</a> |
             <a href="/logout">Déconnexion</a>
