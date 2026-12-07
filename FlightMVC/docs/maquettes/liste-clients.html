@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Rental - Clients</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #fff; }
+        
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .logo { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .logo svg { width: 32px; height: 32px; }
+        nav { display: flex; gap: 24px; align-items: center; }
+        nav a { color: #b0b0b0; text-decoration: none; font-size: 14px; }
+        nav a:hover, nav a.active { color: #fff; }
+        .user-info { display: flex; align-items: center; gap: 16px; }
+        .user-info span { color: #b0b0b0; font-size: 14px; }
+        
+        /* Main */
+        main { padding: 48px; max-width: 1400px; margin: 0 auto; }
+        
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        h1 { font-size: 36px; }
+        .btn-primary {
+            background: #ff6b35;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        /* Filters */
+        .filters { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 300px; }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: #fff;
+        }
+        .search-box input:focus { outline: none; border-color: #ff6b35; }
+        
+        /* Table */
+        .table-container { background: #1a1a1a; border-radius: 12px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+        th { background: #2a2a2a; font-weight: 600; font-size: 14px; color: #b0b0b0; }
+        th.sortable { cursor: pointer; }
+        th.sortable:hover { color: #fff; }
+        tr:hover { background: #252525; }
+        
+        .actions { display: flex; gap: 8px; }
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        .btn-view { background: #2a2a2a; color: #fff; }
+        .btn-edit { background: #ff6b35; color: #fff; }
+        .btn-delete { background: #dc3545; color: #fff; }
+        
+        /* Pagination */
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; color: #b0b0b0; font-size: 14px; }
+        .pagination-links { display: flex; gap: 8px; }
+        .pagination-links a { color: #b0b0b0; text-decoration: none; padding: 8px 12px; border-radius: 4px; }
+        .pagination-links a:hover, .pagination-links a.active { background: #2a2a2a; color: #fff; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="white">
+                <path d="M18.92 6.01C18.72 5.42 18.16 5,17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+            </svg>
+            Car Rental
+        </div>
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/clients" class="active">Clients</a>
+            <a href="/vehicles">Véhicules</a>
+            <a href="/rentals">Contrats</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+        <div class="user-info">
+            <span>Jean Razafy (Agent)</span>
+            <a href="/logout" style="color: #b0b0b0; text-decoration: none;">Déconnexion</a>
+        </div>
+    </header>
+    
+    <main>
+        <div class="page-header">
+            <h1>Clients</h1>
+            <a href="/clients/new" class="btn-primary">+ Nouveau client</a>
+        </div>
+        
+        <div class="filters">
+            <div class="search-box">
+                <input type="text" placeholder="Rechercher (nom, prénom, téléphone, permis)...">
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="sortable">Nom ▼</th>
+                        <th class="sortable">Prénom</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>N° Permis</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Razafy</td>
+                        <td>Jean</td>
+                        <td>034 12 345 67</td>
+                        <td>jean@email.com</td>
+                        <td>123456789</td>
+                        <td class="actions">
+                            <a href="/clients/1" class="btn-action btn-view">Voir</a>
+                            <a href="/clients/1/edit" class="btn-action btn-edit">Modifier</a>
+                            <a href="/clients/1/delete" class="btn-action btn-delete">Supprimer</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lemaire</td>
+                        <td>Marie</td>
+                        <td>034 98 765 43</td>
+                        <td>marie@email.com</td>
+                        <td>987654321</td>
+                        <td class="actions">
+                            <a href="/clients/2" class="btn-action btn-view">Voir</a>
+                            <a href="/clients/2/edit" class="btn-action btn-edit">Modifier</a>
+                            <a href="/clients/2/delete" class="btn-action btn-delete">Supprimer</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <span>Affichage 1-10 sur 25 résultats</span>
+            <div class="pagination-links">
+                <a href="#" class="active">1</a>
+                <a href="#">2</a>
+                <a href="#">3</a>
+                <a href="#">Suivant →</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
