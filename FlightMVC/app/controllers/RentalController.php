@@ -37,8 +37,8 @@ class RentalController {
         $content .= '<option value="finished"' . ($status === 'finished' ? ' selected' : '') . '>Terminé</option>';
         $content .= '<option value="cancelled"' . ($status === 'cancelled' ? ' selected' : '') . '>Annulé</option>';
         $content .= '</select>';
-        $content .= '<input type="date" name="from" value="' . e($from) . '" placeholder="Du">';
-        $content .= '<input type="date" name="to" value="' . e($to) . '" placeholder="Au">';
+        $content .= '<input type="date" name="from" value="' . e($from ?? '') . '" placeholder="Du">';
+        $content .= '<input type="date" name="to" value="' . e($to ?? '') . '" placeholder="Au">';
         $content .= '<button type="submit">Filtrer</button>';
         if ($q !== '' || $status !== null || $agencyId !== null || $from !== null || $to !== null) {
             $content .= ' <a href="/rentals">Effacer</a>';
@@ -157,7 +157,7 @@ class RentalController {
         
         if (!can('rentals.create')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -301,7 +301,7 @@ class RentalController {
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -436,7 +436,7 @@ class RentalController {
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -471,7 +471,7 @@ class RentalController {
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
             http_response_code(404);
-            require __DIR__ . '/../views/errors/404.php;
+            require __DIR__ . '/../views/errors/404.php';
             return;
         }
         
@@ -483,7 +483,7 @@ class RentalController {
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -517,7 +517,7 @@ class RentalController {
         
         if (!can('rentals.delete')) {
             http_response_code(403);
-            require __DIR__DIR__ . '/../views/errors/403.php';
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -544,7 +544,7 @@ class RentalController {
         
         if (!can('rentals.delete')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         

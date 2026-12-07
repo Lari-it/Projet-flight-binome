@@ -13,7 +13,7 @@ class AuditController {
         
         if (!can('audit')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -106,8 +106,8 @@ class AuditController {
         $content .= '<option value="agency"' . ($table === 'agency' ? ' selected' : '') . '>Agences</option>';
         $content .= '<option value="user"' . ($table === 'user' ? ' selected' : '') . '>Utilisateurs</option>';
         $content .= '</select>';
-        $content .= '<input type="date" name="from" value="' . e($from) . '" placeholder="Du">';
-        $content .= '<input type="date" name="to" value="' . e($to) . '" placeholder="Au">';
+        $content .= '<input type="date" name="from" value="' . e($from ?? '') . '" placeholder="Du">';
+        $content .= '<input type="date" name="to" value="' . e($to ?? '') . '" placeholder="Au">';
         $content .= '<button type="submit">Filtrer</button>';
         if ($userId !== null || $action !== '' || $table !== '' || $from !== null || $to !== null) {
             $content .= ' <a href="/admin/audit">Effacer</a>';

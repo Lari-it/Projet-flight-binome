@@ -104,7 +104,7 @@ class CategoryController {
         
         if (!can('categories.edit')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -167,7 +167,7 @@ class CategoryController {
         
         if (!can('categories.delete')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -202,7 +202,7 @@ class CategoryController {
         
         if (!can('categories.delete')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         

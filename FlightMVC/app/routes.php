@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use flight\Engine;
-
 // Home
 Flight::route('GET /', function() {
     $content = '<h1>Bienvenue - Location de Véhicules</h1>';

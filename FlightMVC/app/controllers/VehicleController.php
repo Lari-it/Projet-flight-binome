@@ -280,7 +280,7 @@ class VehicleController {
         
         if (!can('vehicles.edit')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -403,7 +403,7 @@ class VehicleController {
         
         if (!can('vehicles.delete')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -430,7 +430,7 @@ class VehicleController {
             $content .= '</form>';
         }
         
-        require __DIR__ . '/../views/layout.php;
+        require __DIR__ . '/../views/layout.php';
     }
     
     public function destroy(int $id): void {
@@ -438,7 +438,7 @@ class VehicleController {
         
         if (!can('vehicles.delete')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         

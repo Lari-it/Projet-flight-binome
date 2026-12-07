@@ -75,7 +75,7 @@ class AdminController {
         
         if (!can('admin.users')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
@@ -119,7 +119,7 @@ class AdminController {
         
         if (!can('admin.users')) {
             http_response_code(403);
-            require __DIR__ . '/../views/errors/403.php;
+            require __DIR__ . '/../views/errors/403.php';
             return;
         }
         

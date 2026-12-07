@@ -59,13 +59,3 @@ $pdo->exec('PRAGMA foreign_keys = ON');
 
 // Register PDO with Flight
 Flight::set('db', $pdo);
-
-// Error handler for development
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
-
-Flight::map('error', function(Throwable $e) {
-    echo '<h1>Error</h1>';
-    echo '<p>' . htmlspecialchars($e->getMessage()) . '</p>';
-    echo '<pre>' . htmlspecialchars($e->getTraceAsString()) . '</pre>';
-});

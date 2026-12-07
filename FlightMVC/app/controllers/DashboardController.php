@@ -34,8 +34,8 @@ class DashboardController {
         
         // Filter form
         $content .= '<form method="GET" action="/dashboard">';
-        $content .= '<label>Période du:</label> <input type="date" name="from" value="' . e($from) . '">';
-        $content .= ' <label>au:</label> <input type="date" name="to" value="' . e($to) . '">';
+        $content .= '<label>Période du:</label> <input type="date" name="from" value="' . e($from ?? '') . '">';
+        $content .= ' <label>au:</label> <input type="date" name="to" value="' . e($to ?? '') . '">';
         $content .= ' <button type="submit">Filtrer</button>';
         if ($from !== null || $to !== null) {
             $content .= ' <a href="/dashboard">Effacer</a>';
