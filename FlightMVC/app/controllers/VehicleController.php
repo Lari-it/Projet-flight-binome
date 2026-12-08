@@ -69,29 +69,32 @@ class VehicleController {
         $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
         $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
         
-        foreach ($result['items'] as $vehicle) {
-            $content .= '<tr>';
-            $content .= '<td>' . e($vehicle['plate']) . '</td>';
-            $content .= '<td>' . e($vehicle['brand']) . '</td>';
-            $content .= '<td>' . e($vehicle['model']) . '</td>';
-            $content .= '<td>' . $vehicle['year'] . '</td>';
-            $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
-            $content .= '<td>' . e($vehicle['status']) . '</td>';
-            $content .= '<td>' . e($vehicle['category_label']) . '</td>';
-            $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
-            $content .= '<td>';
-            $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
-            if (can('vehicles.edit')) {
-                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
+        if (empty($result['items'])) {
+            $content .= '<p>Aucun véhicule ne correspond à votre recherche.</p>';
+        } else {
+            foreach ($result['items'] as $vehicle) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($vehicle['plate']) . '</td>';
+                $content .= '<td>' . e($vehicle['brand']) . '</td>';
+                $content .= '<td>' . e($vehicle['model']) . '</td>';
+                $content .= '<td>' . $vehicle['year'] . '</td>';
+                $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
+                $content .= '<td>' . e($vehicle['status']) . '</td>';
+                $content .= '<td>' . e($vehicle['category_label']) . '</td>';
+                $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
+                $content .= '<td>';
+                $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
+                if (can('vehicles.edit')) {
+                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
+                }
+                if (can('vehicles.delete')) {
+                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
+                }
+                $content .= '</td>';
+                $content .= '</tr>';
             }
-            if (can('vehicles.delete')) {
-                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
-            }
-            $content .= '</td>';
-            $content .= '</tr>';
+            $content .= '</table>';
         }
-        
-        $content .= '</table>';
         
         // Pagination
         if ($result['pages'] > 1) {

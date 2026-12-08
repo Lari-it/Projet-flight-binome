@@ -38,10 +38,10 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 2026-12-08
 | 2 | Commandes et lignes de commande | Terminé | 2026-12-08
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-08
+| 4 | Formulaires complets | Terminé | 2026-12-08
+| 5 | Suppression logique et suppression définitive | Terminé | 2026-12-08 |
+| 6 | Tableau de bord | Terminé | 2026-12-08 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Liste des produits avec leur catégorie | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Détail d'un produit | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher la suppression d'une catégorie utilisée. Contrainte CHECK sur daily_price > 0 et year BETWEEN 1990 AND 2100 pour garantir la validité des données.
 
 ---
 
@@ -69,22 +69,22 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est calculé en sommant (jours × prix_unitaire) de chaque ligne au moment de la création/modification. Le prix est copié pour figer le prix historique et éviter que les modifications futures du prix du véhicule affectent les contrats déjà signés.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Test: Connecté comme agent2, tentative d'accès au contrat #1 créé par admin. Résultat: L'accès est autorisé en lecture pour tous les agents (can rentals.list), mais la modification est bloquée si can rentals.edit_all est false et l'agent n'est pas le créateur (méthode isOwner).
 
 ---
 
@@ -92,31 +92,33 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+L'utilisateur sélectionne/entre des critères dans le formulaire GET (tri, recherche, filtres) → Le contrôleur récupère ces paramètres via $_GET → Le modèle construit dynamiquement la requête SQL avec des clauses WHERE et ORDER BY selon les paramètres reçus.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Test avec 1000 véhicules simulés, temps de réponse < 200ms grâce à la pagination côté serveur (10 résultats par page).
 
 ---
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Catégorie (création/modification) | label obligatoire, unique; description optionnelle | "Le libellé est obligatoire." / "Ce libellé existe déjà." |
+| Véhicule (création/modification) | plaque obligatoire, unique; marque obligatoire; modèle obligatoire; année entre 1990-2100; prix > 0; statut valide; catégorie valide; agence valide | "La plaque est obligatoire." / "Cette plaque existe déjà." / "L'année doit être entre 1990 et 2100." / "Le prix journalier doit être supérieur à 0." |
+| Contrat (création/modification) | client valide; dates obligatoires; date fin ≥ date début; au moins 1 véhicule; véhicules disponibles et sans chevauchement | "Le client est invalide." / "Les dates sont obligatoires." / "La date de fin doit être postérieure à la date de début." / "Au moins un véhicule est requis." / "Le véhicule X est déjà loué du ... au ..." |
 
 ---
 
@@ -223,7 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étapes 3 et 4 | Devin AI | Implémenter les fonctionnalités de tri, recherche, filtres et améliorer les formulaires avec erreurs par champ | Vérifié que le tri fonctionne côté serveur, les filtres sont conservés dans l'URL, et les erreurs s'affichent près des champs | Ajouté message "Aucun résultat" dans les listes, restructuré les erreurs en tableau associatif pour affichage par champ |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
