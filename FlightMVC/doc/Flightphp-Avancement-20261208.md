@@ -69,22 +69,22 @@ Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est calculé en multipliant le nombre de jours par le prix journalier appliqué pour chaque ligne, puis en sommant les sous-totaux. Le prix unitaire est copié dans applied_daily_price pour figer le prix au moment de la création du contrat, indépendamment des changements de prix futurs. Cela garantit que le montant facturé reste historiquement correct même si le prix du véhicule change ensuite.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Test réalisé avec un compte user tentant de modifier un contrat créé par un autre user. Le système retourne une erreur 403 Forbidden via le middleware RoleMiddleware, confirmant que la protection fonctionne correctement.
 
 ---
 
