@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Rental - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #fff; }
+        
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #2a2a2a;
+        }
+        .logo { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .logo svg { width: 32px; height: 32px; }
+        nav { display: flex; gap: 24px; align-items: center; }
+        nav a { color: #b0b0b0; text-decoration: none; font-size: 14px; }
+        nav a:hover, nav a.active { color: #fff; }
+        .user-info { display: flex; align-items: center; gap: 16px; }
+        .user-info span { color: #b0b0b0; font-size: 14px; }
+        
+        /* Main */
+        main { padding: 48px; max-width: 1400px; margin: 0 auto; }
+        
+        .page-header { margin-bottom: 32px; }
+        h1 { font-size: 36px; margin-bottom: 8px; }
+        .subtitle { color: #b0b0b0; font-size: 14px; }
+        
+        /* Filters */
+        .filters { display: flex; gap: 16px; margin-bottom: 32px; align-items: center; }
+        .filters label { color: #b0b0b0; font-size: 14px; }
+        .filters input {
+            padding: 8px 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: #fff;
+        }
+        .btn-filter {
+            padding: 8px 16px;
+            background: #ff6b35;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+        }
+        
+        /* KPI Cards */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 48px; }
+        .kpi-card {
+            background: #1a1a1a;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+        }
+        .kpi-label { color: #b0b0b0; font-size: 14px; margin-bottom: 8px; }
+        .kpi-value { font-size: 36px; font-weight: bold; }
+        .kpi-value.accent { color: #ff6b35; }
+        .kpi-value.success { color: #28a745; }
+        
+        /* Alerts */
+        .alerts { margin-bottom: 32px; }
+        .alert-card {
+            background: #2a1a1a;
+            border: 1px solid #dc3545;
+            padding: 16px 24px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .alert-title { color: #dc3545; font-weight: bold; margin-bottom: 8px; }
+        .alert-table { width: 100%; border-collapse: collapse; }
+        .alert-table th, .alert-table td { padding: 8px; text-align: left; border-bottom: 1px solid #3a2a2a; }
+        .alert-table a { color: #ff6b35; text-decoration: none; }
+        
+        /* Chart */
+        .chart-section { background: #1a1a1a; padding: 24px; border-radius: 12px; border: 1px solid #2a2a2a; }
+        .chart-title { font-size: 18px; margin-bottom: 24px; }
+        .chart-placeholder {
+            height: 300px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="white">
+                <path d="M18.92 6.01C18.72 5.42 18.16 5,17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+            </svg>
+            Car Rental
+        </div>
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/clients">Clients</a>
+            <a href="/vehicles">Véhicules</a>
+            <a href="/rentals">Contrats</a>
+            <a href="/dashboard" class="active">Dashboard</a>
+        </nav>
+        <div class="user-info">
+            <span>Marie Lemaire (Manager)</span>
+            <a href="/logout" style="color: #b0b0b0; text-decoration: none;">Déconnexion</a>
+        </div>
+    </header>
+    
+    <main>
+        <div class="page-header">
+            <h1>Tableau de bord</h1>
+            <p class="subtitle">Calculé le: 07/12/2026 22:30</p>
+        </div>
+        
+        <div class="filters">
+            <label>Période du:</label>
+            <input type="date" value="2026-12-01">
+            <label>au:</label>
+            <input type="date" value="2026-12-31">
+            <button class="btn-filter">Filtrer</button>
+            <a href="#" style="color: #b0b0b0; text-decoration: none;">Effacer</a>
+        </div>
+        
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Contrats en cours</div>
+                <div class="kpi-value accent">12</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Véhicules disponibles</div>
+                <div class="kpi-value success">8 / 15</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Taux d'occupation</div>
+                <div class="kpi-value">47%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">CA du mois</div>
+                <div class="kpi-value success">2 450 000 Ar</div>
+            </div>
+        </div>
+        
+        <div class="alerts">
+            <div class="alert-card">
+                <div class="alert-title">⚠️ Contrats en retard (2)</div>
+                <table class="alert-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Client</th>
+                            <th>Date de fin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><a href="/rentals/5">#5</a></td>
+                            <td>Razafy Jean</td>
+                            <td>05/12/2026</td>
+                        </tr>
+                        <tr>
+                            <td><a href="/rentals/8">#8</a></td>
+                            <td>Lemaire Marie</td>
+                            <td>04/12/2026</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="chart-section">
+            <h2 class="chart-title">Chiffre d'affaires mensuel (6 derniers mois)</h2>
+            <div class="chart-placeholder">
+                Graphique Chart.js à intégrer ici
+            </div>
+        </div>
+    </main>
+</body>
+</html>
