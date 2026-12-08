@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Liste des produits avec leur catégorie | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Détail d'un produit | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher la suppression d'une catégorie utilisée. Contrainte CHECK sur daily_price > 0 pour garantir un prix positif. Contrainte CHECK sur year BETWEEN 1990 AND 2100 pour valider l'année.
 
 ---
 
