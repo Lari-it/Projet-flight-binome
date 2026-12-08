@@ -1,0 +1,470 @@
+<?php
+declare(strict_types=1);
+
+class VehicleController {
+    private Vehicle $vehicleModel;
+    private Category $categoryModel;
+    private Agency $agencyModel;
+    
+    public function __construct() {
+        $this->vehicleModel = new Vehicle();
+        $this->categoryModel = new Category();
+        $this->agencyModel = new Agency();
+    }
+    
+    public function index(): void {
+        AuthMiddleware::check();
+        
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 10;
+        $sort = $_GET['sort'] ?? 'plate';
+        $dir = $_GET['dir'] ?? 'ASC';
+        $q = $_GET['q'] ?? '';
+        $categoryId = isset($_GET['category_id']) && $_GET['category_id'] !== '' ? (int) $_GET['category_id'] : null;
+        $agencyId = isset($_GET['agency_id']) && $_GET['agency_id'] !== '' ? (int) $_GET['agency_id'] : null;
+        $status = isset($_GET['status']) && $_GET['status'] !== '' ? $_GET['status'] : null;
+        
+        $result = $this->vehicleModel->paginate($page, $perPage, $sort, $dir, $q, $categoryId, $agencyId, $status);
+        $categories = $this->categoryModel->all();
+        $agencies = $this->agencyModel->all();
+        
+        $content = '<h1>Véhicules</h1>';
+        
+        // Filters form
+        $content .= '<form method="GET" action="/vehicles">';
+        $content .= '<input type="text" name="q" value="' . e($q) . '" placeholder="Rechercher (plaque, marque, modèle)...">';
+        $content .= '<select name="category_id"><option value="">Toutes catégories</option>';
+        foreach ($categories as $cat) {
+            $selected = $categoryId === (int) $cat['id'] ? ' selected' : '';
+            $content .= '<option value="' . $cat['id'] . '"' . $selected . '>' . e($cat['label']) . '</option>';
+        }
+        $content .= '</select>';
+        $content .= '<select name="agency_id"><option value="">Toutes agences</option>';
+        foreach ($agencies as $agency) {
+            $selected = $agencyId === (int) $agency['id'] ? ' selected' : '';
+            $content .= '<option value="' . $agency['id'] . '"' . $selected . '>' . e($agency['name']) . ' (' . e($agency['city']) . ')</option>';
+        }
+        $content .= '</select>';
+        $content .= '<select name="status"><option value="">Tous statuts</option>';
+        $content .= '<option value="available"' . ($status === 'available' ? ' selected' : '') . '>Disponible</option>';
+        $content .= '<option value="rented"' . ($status === 'rented' ? ' selected' : '') . '>Loué</option>';
+        $content .= '<option value="maintenance"' . ($status === 'maintenance' ? ' selected' : '') . '>Maintenance</option>';
+        $content .= '</select>';
+        $content .= '<button type="submit">Filtrer</button>';
+        if ($q !== '' || $categoryId !== null || $agencyId !== null || $status !== null) {
+            $content .= ' <a href="/vehicles">Effacer</a>';
+        }
+        $content .= '</form>';
+        
+        // New vehicle link
+        if (can('vehicles.create')) {
+            $content .= '<p><a href="/vehicles/new">Nouveau véhicule</a></p>';
+        }
+        
+        // Table
+        $content .= '<table border="1" cellpadding="5">';
+        $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
+        $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
+        $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
+        $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
+        $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
+        
+        foreach ($result['items'] as $vehicle) {
+            $content .= '<tr>';
+            $content .= '<td>' . e($vehicle['plate']) . '</td>';
+            $content .= '<td>' . e($vehicle['brand']) . '</td>';
+            $content .= '<td>' . e($vehicle['model']) . '</td>';
+            $content .= '<td>' . $vehicle['year'] . '</td>';
+            $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
+            $content .= '<td>' . e($vehicle['status']) . '</td>';
+            $content .= '<td>' . e($vehicle['category_label']) . '</td>';
+            $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
+            $content .= '<td>';
+            $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
+            if (can('vehicles.edit')) {
+                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
+            }
+            if (can('vehicles.delete')) {
+                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
+            }
+            $content .= '</td>';
+            $content .= '</tr>';
+        }
+        
+        $content .= '</table>';
+        
+        // Pagination
+        if ($result['pages'] > 1) {
+            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
+            $content .= '<p>';
+            for ($i = 1; $i <= $result['pages']; $i++) {
+                $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]));
+                if ($i === $page) {
+                    $content .= $i . ' ';
+                } else {
+                    $content .= '<a href="/vehicles?' . $params . '">' . $i . '</a> ';
+                }
+            }
+            $content .= '</p>';
+        }
+        
+        require __DIR__ . '/../views/layout.php';
+    }
+    
+    public function show(int $id): void {
+        AuthMiddleware::check();
+        
+        $vehicle = $this->vehicleModel->find($id);
+        if ($vehicle === null) {
+            http_response_code(404);
+            require __DIR__ . '/../views/errors/404.php';
+            return;
+        }
+        
+        $history = $this->vehicleModel->getRentalHistory($id);
+        
+        $content = '<h1>Détail Véhicule</h1>';
+        $content .= '<p><strong>Plaque:</strong> ' . e($vehicle['plate']) . '</p>';
+        $content .= '<p><strong>Marque:</strong> ' . e($vehicle['brand']) . '</p>';
+        $content .= '<p><strong>Modèle:</strong> ' . e($vehicle['model']) . '</p>';
+        $content .= '<p><strong>Année:</strong> ' . $vehicle['year'] . '</p>';
+        $content .= '<p><strong>Prix/jour:</strong> ' . format_money($vehicle['daily_price']) . '</p>';
+        $content .= '<p><strong>Statut:</strong> ' . e($vehicle['status']) . '</p>';
+        $content .= '<p><strong>Catégorie:</strong> ' . e($vehicle['category_label']) . '</p>';
+        $content .= '<p><strong>Agence:</strong> ' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</p>';
+        $content .= '<p><a href="/vehicles">Retour à la liste</a></p>';
+        
+        if (can('vehicles.edit')) {
+            $content .= ' <a href="/vehicles/' . $id . '/edit">Modifier</a>';
+        }
+        
+        $content .= '<h2>Historique de location</h2>';
+        if (empty($history)) {
+            $content .= '<p>Aucune location.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Contrat</th><th>Dates</th><th>Client</th><th>Employé</th><th>Statut</th></tr>';
+            foreach ($history as $rental) {
+                $content .= '<tr>';
+                $content .= '<td><a href="/rentals/' . $rental['id'] . '">' . $rental['id'] . '</a></td>';
+                $content .= '<td>' . format_date($rental['start_date']) . ' - ' . format_date($rental['end_date']) . '</td>';
+                $content .= '<td>' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</td>';
+                $content .= '<td>' . e($rental['user_name']) . '</td>';
+                $content .= '<td>' . e($rental['status']) . '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+        }
+        
+        require __DIR__ . '/../views/layout.php';
+    }
+    
+    public function create(): void {
+        AuthMiddleware::check();
+        
+        if (!can('vehicles.create')) {
+            http_response_code(403);
+            require __DIR__ . '/../views/errors/403.php';
+            return;
+        }
+        
+        $categories = $this->categoryModel->all();
+        $agencies = $this->agencyModel->all();
+        
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            CsrfMiddleware::check();
+            
+            $plate = trim($_POST['plate'] ?? '');
+            $brand = trim($_POST['brand'] ?? '');
+            $model = trim($_POST['model'] ?? '');
+            $year = (int) ($_POST['year'] ?? 0);
+            $dailyPrice = (int) ($_POST['daily_price'] ?? 0);
+            $status = $_POST['status'] ?? 'available';
+            $categoryId = (int) ($_POST['category_id'] ?? 0);
+            $agencyId = (int) ($_POST['agency_id'] ?? 0);
+            
+            $errors = [];
+            
+            if (empty($plate)) {
+                $errors[] = 'La plaque est obligatoire.';
+            }
+            
+            if ($this->vehicleModel->findByPlate($plate) !== null) {
+                $errors[] = 'Cette plaque existe déjà.';
+            }
+            
+            if (empty($brand)) {
+                $errors[] = 'La marque est obligatoire.';
+            }
+            
+            if (empty($model)) {
+                $errors[] = 'Le modèle est obligatoire.';
+            }
+            
+            if ($year < 1990 || $year > 2100) {
+                $errors[] = 'L\'année doit être entre 1990 et 2100.';
+            }
+            
+            if ($dailyPrice <= 0) {
+                $errors[] = 'Le prix journalier doit être supérieur à 0.';
+            }
+            
+            if (!in_array($status, ['available', 'rented', 'maintenance'], true)) {
+                $errors[] = 'Le statut est invalide.';
+            }
+            
+            if ($categoryId <= 0 || $this->categoryModel->find($categoryId) === null) {
+                $errors[] = 'La catégorie est invalide.';
+            }
+            
+            if ($agencyId <= 0 || $this->agencyModel->find($agencyId) === null) {
+                $errors[] = 'L\'agence est invalide.';
+            }
+            
+            if (empty($errors)) {
+                try {
+                    $this->vehicleModel->create($plate, $brand, $model, $year, $dailyPrice, $status, $categoryId, $agencyId);
+                    flash('success', 'Véhicule créé avec succès.');
+                    redirect('/vehicles');
+                } catch (Exception $e) {
+                    log_error('Vehicle creation error: ' . $e->getMessage());
+                    $errors[] = 'Une erreur est survenue.';
+                }
+            }
+            
+            if (!empty($errors)) {
+                set_old_input(['plate' => $plate, 'brand' => $brand, 'model' => $model, 'year' => $year, 'daily_price' => $dailyPrice, 'status' => $status, 'category_id' => $categoryId, 'agency_id' => $agencyId]);
+                flash('error', implode('<br>', $errors));
+            }
+        }
+        
+        clear_old_input();
+        
+        $content = '<h1>Nouveau Véhicule</h1>';
+        $content .= '<form method="POST" action="/vehicles">';
+        $content .= csrf_field();
+        $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate')) . '" required></div><br>';
+        $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand')) . '" required></div><br>';
+        $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model')) . '" required></div><br>';
+        $content .= '<div><label>Année:</label><br><input type="number" name="year" value="' . e(old('year') ?: '2020') . '" min="1990" max="2100" required></div><br>';
+        $content .= '<div><label>Prix journalier (Ar):</label><br><input type="number" name="daily_price" value="' . e(old('daily_price')) . '" min="1" required></div><br>';
+        $content .= '<div><label>Statut:</label><br>';
+        $content .= '<select name="status">';
+        $content .= '<option value="available"' . (old('status') === 'available' ? ' selected' : '') . '>Disponible</option>';
+        $content .= '<option value="rented"' . (old('status') === 'rented' ? ' selected' : '') . '>Loué</option>';
+        $content .= '<option value="maintenance"' . (old('status') === 'maintenance' ? ' selected' : '') . '>Maintenance</option>';
+        $content .= '</select></div><br>';
+        $content .= '<div><label>Catégorie:</label><br><select name="category_id" required>';
+        $content .= '<option value="">Sélectionner...</option>';
+        foreach ($categories as $cat) {
+            $selected = old('category_id') == $cat['id'] ? ' selected' : '';
+            $content .= '<option value="' . $cat['id'] . '"' . $selected . '>' . e($cat['label']) . '</option>';
+        }
+        $content .= '</select></div><br>';
+        $content .= '<div><label>Agence:</label><br><select name="agency_id" required>';
+        $content .= '<option value="">Sélectionner...</option>';
+        foreach ($agencies as $agency) {
+            $selected = old('agency_id') == $agency['id'] ? ' selected' : '';
+            $content .= '<option value="' . $agency['id'] . '"' . $selected . '>' . e($agency['name']) . ' (' . e($agency['city']) . ')</option>';
+        }
+        $content .= '</select></div><br>';
+        $content .= '<button type="submit">Créer</button>';
+        $content .= ' <a href="/vehicles">Annuler</a>';
+        $content .= '</form>';
+        
+        require __DIR__ . '/../views/layout.php';
+    }
+    
+    public function edit(int $id): void {
+        AuthMiddleware::check();
+        
+        if (!can('vehicles.edit')) {
+            http_response_code(403);
+            require __DIR__ . '/../views/errors/403.php';
+            return;
+        }
+        
+        $vehicle = $this->vehicleModel->find($id);
+        if ($vehicle === null) {
+            http_response_code(404);
+            require __DIR__ . '/../views/errors/404.php';
+            return;
+        }
+        
+        $categories = $this->categoryModel->all();
+        $agencies = $this->agencyModel->all();
+        
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            CsrfMiddleware::check();
+            
+            $plate = trim($_POST['plate'] ?? '');
+            $brand = trim($_POST['brand'] ?? '');
+            $model = trim($_POST['model'] ?? '');
+            $year = (int) ($_POST['year'] ?? 0);
+            $dailyPrice = (int) ($_POST['daily_price'] ?? 0);
+            $status = $_POST['status'] ?? 'available';
+            $categoryId = (int) ($_POST['category_id'] ?? 0);
+            $agencyId = (int) ($_POST['agency_id'] ?? 0);
+            
+            $errors = [];
+            
+            if (empty($plate)) {
+                $errors[] = 'La plaque est obligatoire.';
+            }
+            
+            if ($this->vehicleModel->findByPlateExcludingId($plate, $id) !== null) {
+                $errors[] = 'Cette plaque existe déjà.';
+            }
+            
+            if (empty($brand)) {
+                $errors[] = 'La marque est obligatoire.';
+            }
+            
+            if (empty($model)) {
+                $errors[] = 'Le modèle est obligatoire.';
+            }
+            
+            if ($year < 1990 || $year > 2100) {
+                $errors[] = 'L\'année doit être entre 1990 et 2100.';
+            }
+            
+            if ($dailyPrice <= 0) {
+                $errors[] = 'Le prix journalier doit être supérieur à 0.';
+            }
+            
+            if (!in_array($status, ['available', 'rented', 'maintenance'], true)) {
+                $errors[] = 'Le statut est invalide.';
+            }
+            
+            if ($categoryId <= 0 || $this->categoryModel->find($categoryId) === null) {
+                $errors[] = 'La catégorie est invalide.';
+            }
+            
+            if ($agencyId <= 0 || $this->agencyModel->find($agencyId) === null) {
+                $errors[] = 'L\'agence est invalide.';
+            }
+            
+            if (empty($errors)) {
+                try {
+                    $this->vehicleModel->update($id, $plate, $brand, $model, $year, $dailyPrice, $status, $categoryId, $agencyId);
+                    flash('success', 'Véhicule modifié avec succès.');
+                    redirect('/vehicles/' . $id);
+                } catch (Exception $e) {
+                    log_error('Vehicle update error: ' . $e->getMessage());
+                    $errors[] = 'Une erreur est survenue.';
+                }
+            }
+            
+            if (!empty($errors)) {
+                set_old_input(['plate' => $plate, 'brand' => $brand, 'model' => $model, 'year' => $year, 'daily_price' => $dailyPrice, 'status' => $status, 'category_id' => $categoryId, 'agency_id' => $agencyId]);
+                flash('error', implode('<br>', $errors));
+            }
+        }
+        
+        clear_old_input();
+        
+        $content = '<h1>Modifier Véhicule</h1>';
+        $content .= '<form method="POST" action="/vehicles/' . $id . '">';
+        $content .= csrf_field();
+        $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate') ?: $vehicle['plate']) . '" required></div><br>';
+        $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand') ?: $vehicle['brand']) . '" required></div><br>';
+        $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model') ?: $vehicle['model']) . '" required></div><br>';
+        $content .= '<div><label>Année:</label><br><input type="number" name="year" value="' . e(old('year') ?: $vehicle['year']) . '" min="1990" max="2100" required></div><br>';
+        $content .= '<div><label>Prix journalier (Ar):</label><br><input type="number" name="daily_price" value="' . e(old('daily_price') ?: $vehicle['daily_price']) . '" min="1" required></div><br>';
+        $content .= '<div><label>Statut:</label><br>';
+        $content .= '<select name="status">';
+        $content .= '<option value="available"' . ((old('status') ?: $vehicle['status']) === 'available' ? ' selected' : '') . '>Disponible</option>';
+        $content .= '<option value="rented"' . ((old('status') ?: $vehicle['status']) === 'rented' ? ' selected' : '') . '>Loué</option>';
+        $content .= '<option value="maintenance"' . ((old('status') ?: $vehicle['status']) === 'maintenance' ? ' selected' : '') . '>Maintenance</option>';
+        $content .= '</select></div><br>';
+        $content .= '<div><label>Catégorie:</label><br><select name="category_id" required>';
+        $content .= '<option value="">Sélectionner...</option>';
+        foreach ($categories as $cat) {
+            $selected = (old('category_id') ?: $vehicle['category_id']) == $cat['id'] ? ' selected' : '';
+            $content .= '<option value="' . $cat['id'] . '"' . $selected . '>' . e($cat['label']) . '</option>';
+        }
+        $content .= '</select></div><br>';
+        $content .= '<div><label>Agence:</label><br><select name="agency_id" required>';
+        $content .= '<option value="">Sélectionner...</option>';
+        foreach ($agencies as $agency) {
+            $selected = (old('agency_id') ?: $vehicle['agency_id']) == $agency['id'] ? ' selected' : '';
+            $content .= '<option value="' . $agency['id'] . '"' . $selected . '>' . e($agency['name']) . ' (' . e($agency['city']) . ')</option>';
+        }
+        $content .= '</select></div><br>';
+        $content .= '<button type="submit">Modifier</button>';
+        $content .= ' <a href="/vehicles/' . $id . '">Annuler</a>';
+        $content .= '</form>';
+        
+        require __DIR__ . '/../views/layout.php';
+    }
+    
+    public function confirmDelete(int $id): void {
+        AuthMiddleware::check();
+        
+        if (!can('vehicles.delete')) {
+            http_response_code(403);
+            require __DIR__ . '/../views/errors/403.php';
+            return;
+        }
+        
+        $vehicle = $this->vehicleModel->find($id);
+        if ($vehicle === null) {
+            http_response_code(404);
+            require __DIR__ . '/../views/errors/404.php';
+            return;
+        }
+        
+        $hasRentals = $this->vehicleModel->hasRentals($id);
+        
+        $content = '<h1>Supprimer Véhicule</h1>';
+        $content .= '<p>Êtes-vous sûr de vouloir supprimer le véhicule <strong>' . e($vehicle['brand']) . ' ' . e($vehicle['model']) . '</strong> (' . e($vehicle['plate']) . ') ?</p>';
+        
+        if ($hasRentals) {
+            $content .= '<p style="color: red;"><strong>Attention:</strong> Ce véhicule apparaît dans des contrats de location. La suppression est refusée.</p>';
+            $content .= '<p><a href="/vehicles/' . $id . '">Retour</a></p>';
+        } else {
+            $content .= '<form method="POST" action="/vehicles/' . $id . '/delete">';
+            $content .= csrf_field();
+            $content .= '<button type="submit">Confirmer la suppression</button>';
+            $content .= ' <a href="/vehicles/' . $id . '">Annuler</a>';
+            $content .= '</form>';
+        }
+        
+        require __DIR__ . '/../views/layout.php';
+    }
+    
+    public function destroy(int $id): void {
+        AuthMiddleware::check();
+        
+        if (!can('vehicles.delete')) {
+            http_response_code(403);
+            require __DIR__ . '/../views/errors/403.php';
+            return;
+        }
+        
+        CsrfMiddleware::check();
+        
+        $vehicle = $this->vehicleModel->find($id);
+        if ($vehicle === null) {
+            http_response_code(404);
+            require __DIR__ . '/../views/errors/404.php';
+            return;
+        }
+        
+        if ($this->vehicleModel->hasRentals($id)) {
+            flash('error', 'Impossible de supprimer ce véhicule car il apparaît dans des contrats de location.');
+            redirect('/vehicles/' . $id . '/delete');
+            return;
+        }
+        
+        try {
+            $this->vehicleModel->delete($id);
+            flash('success', 'Véhicule supprimé avec succès.');
+        } catch (Exception $e) {
+            log_error('Vehicle deletion error: ' . $e->getMessage());
+            flash('error', 'Une erreur est survenue.');
+        }
+        
+        redirect('/vehicles');
+    }
+}
