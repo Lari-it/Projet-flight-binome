@@ -140,7 +140,14 @@ class ClientController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/clients/new');
+            }
+
             $lastName = trim($_POST['last_name'] ?? '');
             $firstName = trim($_POST['first_name'] ?? '');
             $phone = trim($_POST['phone'] ?? '');
@@ -196,6 +203,7 @@ class ClientController {
         $content = '<h1>Nouveau Client</h1>';
         $content .= '<form method="POST" action="/clients">';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Nom:</label><br><input type="text" name="last_name" value="' . e(old('last_name')) . '" required maxlength="80"></div><br>';
         $content .= '<div><label>Prénom:</label><br><input type="text" name="first_name" value="' . e(old('first_name')) . '" required maxlength="80"></div><br>';
         $content .= '<div><label>Téléphone:</label><br><input type="text" name="phone" value="' . e(old('phone')) . '" required></div><br>';
@@ -223,10 +231,17 @@ class ClientController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/clients/' . $id . '/edit');
+            }
+
             $lastName = trim($_POST['last_name'] ?? '');
             $firstName = trim($_POST['first_name'] ?? '');
             $phone = trim($_POST['phone'] ?? '');
@@ -282,6 +297,7 @@ class ClientController {
         $content = '<h1>Modifier Client</h1>';
         $content .= '<form method="POST" action="/clients/' . $id . '">';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Nom:</label><br><input type="text" name="last_name" value="' . e(old('last_name') ?: $customer['last_name']) . '" required maxlength="80"></div><br>';
         $content .= '<div><label>Prénom:</label><br><input type="text" name="first_name" value="' . e(old('first_name') ?: $customer['first_name']) . '" required maxlength="80"></div><br>';
         $content .= '<div><label>Téléphone:</label><br><input type="text" name="phone" value="' . e(old('phone') ?: $customer['phone']) . '" required></div><br>';

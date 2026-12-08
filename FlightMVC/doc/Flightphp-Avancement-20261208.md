@@ -108,15 +108,18 @@ L'utilisateur sélectionne un filtre dans le formulaire HTML et soumet une requ�
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Client | Nom/prénom requis < 80 car, téléphone requis, email valide si fourni, numéro de permis unique | Chaque règle validée côté serveur avec message flash |
+| Véhicule | Plaque unique, marque/modèle requis, année 1990-2100, prix > 0, statut valide, catégorie/agence valides | Chaque règle validée côté serveur avec message flash |
+| Catégorie | Libellé unique et requis, description optionnelle | Chaque règle validée côté serveur avec message flash |
+| Contrat | Client valide, dates valides (fin > début), au moins un véhicule, vérification chevauchement dates | Chaque règle validée côté serveur avec message flash |
 
 ---
 

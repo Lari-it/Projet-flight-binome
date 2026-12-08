@@ -177,7 +177,14 @@ class VehicleController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/vehicles/new');
+            }
+
             $plate = trim($_POST['plate'] ?? '');
             $brand = trim($_POST['brand'] ?? '');
             $model = trim($_POST['model'] ?? '');
@@ -247,6 +254,7 @@ class VehicleController {
         $content = '<h1>Nouveau Véhicule</h1>';
         $content .= '<form method="POST" action="/vehicles">';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate')) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand')) . '" required></div><br>';
         $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model')) . '" required></div><br>';
@@ -294,13 +302,20 @@ class VehicleController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         $categories = $this->categoryModel->all();
         $agencies = $this->agencyModel->all();
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/vehicles/' . $id . '/edit');
+            }
+
             $plate = trim($_POST['plate'] ?? '');
             $brand = trim($_POST['brand'] ?? '');
             $model = trim($_POST['model'] ?? '');
@@ -370,6 +385,7 @@ class VehicleController {
         $content = '<h1>Modifier Véhicule</h1>';
         $content .= '<form method="POST" action="/vehicles/' . $id . '">';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate') ?: $vehicle['plate']) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand') ?: $vehicle['brand']) . '" required></div><br>';
         $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model') ?: $vehicle['model']) . '" required></div><br>';
