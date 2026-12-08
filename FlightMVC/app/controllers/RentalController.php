@@ -54,31 +54,34 @@ class RentalController {
         $content .= '<table border="1" cellpadding="5">';
         $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Statut</th><th>Total</th><th>Employé</th><th>Actions</th></tr>';
         
-        foreach ($result['items'] as $rental) {
-            $content .= '<tr>';
-            $content .= '<td><a href="/rentals/' . $rental['id'] . '">' . $rental['id'] . '</a></td>';
-            $content .= '<td>' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</td>';
-            $content .= '<td>' . format_date($rental['start_date']) . ' - ' . format_date($rental['end_date']) . '</td>';
-            $content .= '<td>' . e($rental['status']) . '</td>';
-            $content .= '<td>' . format_money($rental['total']) . '</td>';
-            $content .= '<td>' . e($rental['user_name']) . '</td>';
-            $content .= '<td>';
-            $content .= '<a href="/rentals/' . $rental['id'] . '">Voir</a> ';
-            if ($rental['status'] === 'ongoing') {
-                if (can('rentals.edit_all') || (can('rentals.edit_own') && $this->rentalModel->isOwner($rental['id'], current_user()['id']))) {
-                    $content .= '<a href="/rentals/' . $rental['id'] . '/edit">Modifier</a> ';
-                    $content .= '<a href="/rentals/' . $rental['id'] . '/finish">Clôturer</a> ';
-                    $content .= '<a href="/rentals/' . $rental['id'] . '/cancel">Annuler</a> ';
+        if (empty($result['items'])) {
+            $content .= '<p>Aucun contrat ne correspond à votre recherche.</p>';
+        } else {
+            foreach ($result['items'] as $rental) {
+                $content .= '<tr>';
+                $content .= '<td><a href="/rentals/' . $rental['id'] . '">' . $rental['id'] . '</a></td>';
+                $content .= '<td>' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</td>';
+                $content .= '<td>' . format_date($rental['start_date']) . ' - ' . format_date($rental['end_date']) . '</td>';
+                $content .= '<td>' . e($rental['status']) . '</td>';
+                $content .= '<td>' . format_money($rental['total']) . '</td>';
+                $content .= '<td>' . e($rental['user_name']) . '</td>';
+                $content .= '<td>';
+                $content .= '<a href="/rentals/' . $rental['id'] . '">Voir</a> ';
+                if ($rental['status'] === 'ongoing') {
+                    if (can('rentals.edit_all') || (can('rentals.edit_own') && $this->rentalModel->isOwner($rental['id'], current_user()['id']))) {
+                        $content .= '<a href="/rentals/' . $rental['id'] . '/edit">Modifier</a> ';
+                        $content .= '<a href="/rentals/' . $rental['id'] . '/finish">Clôturer</a> ';
+                        $content .= '<a href="/rentals/' . $rental['id'] . '/cancel">Annuler</a> ';
+                    }
                 }
+                if (can('rentals.delete')) {
+                    $content .= '<a href="/rentals/' . $rental['id'] . '/delete">Supprimer</a>';
+                }
+                $content .= '</td>';
+                $content .= '</tr>';
             }
-            if (can('rentals.delete')) {
-                $content .= '<a href="/rentals/' . $rental['id'] . '/delete">Supprimer</a>';
-            }
-            $content .= '</td>';
-            $content .= '</tr>';
+            $content .= '</table>';
         }
-        
-        $content .= '</table>';
         
         // Pagination
         if ($result['pages'] > 1) {

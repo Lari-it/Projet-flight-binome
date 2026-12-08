@@ -54,20 +54,20 @@ class CategoryController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
-            
+
             $errors = [];
-            
+
             if (empty($label)) {
-                $errors[] = 'Le libellé est obligatoire.';
+                $errors['label'] = 'Le libellé est obligatoire.';
             }
-            
+
             if ($this->categoryModel->findByLabel($label) !== null) {
-                $errors[] = 'Ce libellé existe déjà.';
+                $errors['label'] = 'Ce libellé existe déjà.';
             }
-            
+
             if (empty($errors)) {
                 try {
                     $this->categoryModel->create($label, $description);
@@ -75,22 +75,27 @@ class CategoryController {
                     redirect('/categories');
                 } catch (Exception $e) {
                     log_error('Category creation error: ' . $e->getMessage());
-                    $errors[] = 'Une erreur est survenue.';
+                    $errors['general'] = 'Une erreur est survenue.';
                 }
             }
-            
+
             if (!empty($errors)) {
-                set_old_input(['label' => $label, 'description' => $description]);
-                flash('error', implode('<br>', $errors));
+                set_old_input(['label' => $label, 'description' => $description, 'errors' => $errors]);
+                flash('error', 'Veuillez corriger les erreurs ci-dessous.');
             }
         }
         
         clear_old_input();
-        
+
+        $errors = old('errors', []);
         $content = '<h1>Nouvelle Catégorie</h1>';
         $content .= '<form method="POST" action="/categories">';
         $content .= csrf_field();
-        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label')) . '" required></div><br>';
+        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label')) . '" required>';
+        if (isset($errors['label'])) {
+            $content .= '<br><span style="color: red;">' . e($errors['label']) . '</span>';
+        }
+        $content .= '</div><br>';
         $content .= '<div><label>Description:</label><br><textarea name="description" rows="3">' . e(old('description')) . '</textarea></div><br>';
         $content .= '<button type="submit">Créer</button>';
         $content .= ' <a href="/categories">Annuler</a>';
@@ -117,20 +122,20 @@ class CategoryController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
-            
+
             $errors = [];
-            
+
             if (empty($label)) {
-                $errors[] = 'Le libellé est obligatoire.';
+                $errors['label'] = 'Le libellé est obligatoire.';
             }
-            
+
             if ($this->categoryModel->findByLabelExcludingId($label, $id) !== null) {
-                $errors[] = 'Ce libellé existe déjà.';
+                $errors['label'] = 'Ce libellé existe déjà.';
             }
-            
+
             if (empty($errors)) {
                 try {
                     $this->categoryModel->update($id, $label, $description);
@@ -138,22 +143,27 @@ class CategoryController {
                     redirect('/categories');
                 } catch (Exception $e) {
                     log_error('Category update error: ' . $e->getMessage());
-                    $errors[] = 'Une erreur est survenue.';
+                    $errors['general'] = 'Une erreur est survenue.';
                 }
             }
-            
+
             if (!empty($errors)) {
-                set_old_input(['label' => $label, 'description' => $description]);
-                flash('error', implode('<br>', $errors));
+                set_old_input(['label' => $label, 'description' => $description, 'errors' => $errors]);
+                flash('error', 'Veuillez corriger les erreurs ci-dessous.');
             }
         }
         
         clear_old_input();
-        
+
+        $errors = old('errors', []);
         $content = '<h1>Modifier Catégorie</h1>';
         $content .= '<form method="POST" action="/categories/' . $id . '">';
         $content .= csrf_field();
-        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label') ?: $category['label']) . '" required></div><br>';
+        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label') ?: $category['label']) . '" required>';
+        if (isset($errors['label'])) {
+            $content .= '<br><span style="color: red;">' . e($errors['label']) . '</span>';
+        }
+        $content .= '</div><br>';
         $content .= '<div><label>Description:</label><br><textarea name="description" rows="3">' . e(old('description') ?: $category['description']) . '</textarea></div><br>';
         $content .= '<button type="submit">Modifier</button>';
         $content .= ' <a href="/categories">Annuler</a>';
