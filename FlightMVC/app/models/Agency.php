@@ -9,12 +9,12 @@ class Agency {
     }
     
     public function all(): array {
-        $stmt = $this->db->query('SELECT * FROM agency ORDER BY city, name');
+        $stmt = $this->db->query('SELECT * FROM agency WHERE deleted_at IS NULL ORDER BY city, name');
         return $stmt->fetchAll();
     }
-    
+
     public function find(int $id): ?array {
-        $stmt = $this->db->prepare('SELECT * FROM agency WHERE id = ?');
+        $stmt = $this->db->prepare('SELECT * FROM agency WHERE id = ? AND deleted_at IS NULL');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }

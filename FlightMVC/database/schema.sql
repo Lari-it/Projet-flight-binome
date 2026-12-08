@@ -24,7 +24,8 @@ CREATE TABLE customer (
 CREATE TABLE category (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   label TEXT NOT NULL UNIQUE,
-  description TEXT
+  description TEXT,
+  deleted_at TEXT
 );
 
 CREATE TABLE agency (
@@ -32,7 +33,8 @@ CREATE TABLE agency (
   name TEXT NOT NULL,
   city TEXT NOT NULL,
   address TEXT,
-  phone TEXT
+  phone TEXT,
+  deleted_at TEXT
 );
 
 CREATE TABLE vehicle (
