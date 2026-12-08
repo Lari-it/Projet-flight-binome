@@ -36,12 +36,15 @@ class ClientController {
         }
         
         // Table
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th><a href="/clients?sort=last_name&dir=' . ($sort === 'last_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Nom</a></th>';
-        $content .= '<th><a href="/clients?sort=first_name&dir=' . ($sort === 'first_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prénom</a></th>';
-        $content .= '<th>Téléphone</th><th>Email</th><th>Permis</th><th>Actions</th></tr>';
-        
-        foreach ($result['items'] as $customer) {
+        if (empty($result['items'])) {
+            $content .= '<p>Aucun client ne correspond aux critères de recherche.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th><a href="/clients?sort=last_name&dir=' . ($sort === 'last_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Nom</a></th>';
+            $content .= '<th><a href="/clients?sort=first_name&dir=' . ($sort === 'first_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prénom</a></th>';
+            $content .= '<th>Téléphone</th><th>Email</th><th>Permis</th><th>Actions</th></tr>';
+
+            foreach ($result['items'] as $customer) {
             $content .= '<tr>';
             $content .= '<td>' . e($customer['last_name']) . '</td>';
             $content .= '<td>' . e($customer['first_name']) . '</td>';
@@ -56,11 +59,12 @@ class ClientController {
             if (can('clients.delete')) {
                 $content .= '<a href="/clients/' . $customer['id'] . '/delete">Supprimer</a>';
             }
-            $content .= '</td>';
-            $content .= '</tr>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+
+            $content .= '</table>';
         }
-        
-        $content .= '</table>';
         
         // Pagination
         if ($result['pages'] > 1) {

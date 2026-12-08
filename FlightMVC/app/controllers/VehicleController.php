@@ -62,14 +62,17 @@ class VehicleController {
         }
         
         // Table
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
-        $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
-        $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
-        $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
-        $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
-        
-        foreach ($result['items'] as $vehicle) {
+        if (empty($result['items'])) {
+            $content .= '<p>Aucun véhicule ne correspond aux critères de recherche.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
+            $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
+            $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
+            $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
+            $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
+
+            foreach ($result['items'] as $vehicle) {
             $content .= '<tr>';
             $content .= '<td>' . e($vehicle['plate']) . '</td>';
             $content .= '<td>' . e($vehicle['brand']) . '</td>';
@@ -87,11 +90,12 @@ class VehicleController {
             if (can('vehicles.delete')) {
                 $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
             }
-            $content .= '</td>';
-            $content .= '</tr>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+
+            $content .= '</table>';
         }
-        
-        $content .= '</table>';
         
         // Pagination
         if ($result['pages'] > 1) {
