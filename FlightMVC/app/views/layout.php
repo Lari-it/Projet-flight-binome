@@ -180,6 +180,39 @@
         <?= $content ?? '' ?>
     </main>
     
+    <!-- Bottom Tab Bar -->
+    <?php if (current_user()): ?>
+    <nav class="bottom-tab-bar" role="navigation" aria-label="Navigation principale">
+        <a href="/" class="tab-item <?= $_SERVER['REQUEST_URI'] === '/' ? 'active' : '' ?>" aria-label="Accueil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </a>
+        <a href="/rentals" class="tab-item <?= strpos($_SERVER['REQUEST_URI'], '/rentals') === 0 ? 'active' : '' ?>" aria-label="Contrats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9 12l2 2 4-4"/>
+            </svg>
+        </a>
+        <a href="/vehicles" class="tab-item <?= strpos($_SERVER['REQUEST_URI'], '/vehicles') === 0 ? 'active' : '' ?>" aria-label="Véhicules">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+        </a>
+        <a href="/dashboard" class="tab-item <?= strpos($_SERVER['REQUEST_URI'], '/dashboard') === 0 ? 'active' : '' ?>" aria-label="Dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+            </svg>
+        </a>
+    </nav>
+    <?php endif; ?>
+
     <script src="/assets/js/app.js"></script>
 </body>
 </html>

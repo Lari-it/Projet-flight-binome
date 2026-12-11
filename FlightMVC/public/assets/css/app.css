@@ -8,13 +8,13 @@
 /* CSS Variables - Dark Red Palette */
 :root {
     /* Colors - Dark Red */
-    --color-bg-primary: #1a0a0a;
-    --color-bg-secondary: #2d1111;
-    --color-bg-tertiary: #3d1616;
-    --color-bg-card: #241111;
-    --color-border: #8b2828;
-    --color-border-light: rgba(139, 40, 40, 0.3);
-    
+    --color-bg-primary: #020C10;
+    --color-bg-secondary: #032A35;
+    --color-bg-tertiary: #14677D;
+    --color-bg-card: #032A35;
+    --color-border: #55A9C0;
+    --color-border-light: rgba(85, 169, 192, 0.3);
+
     /* Red Gradient */
     --red-gradient: linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%);
     --red-solid: #dc2626;
@@ -29,8 +29,8 @@
     --color-text-red: #fca5a5;
     
     /* Accent Colors */
-    --color-accent: #dc2626;
-    --color-accent-hover: #ef4444;
+    --color-accent: #55A9C0;
+    --color-accent-hover: #14677D;
     --color-success: #22c55e;
     --color-error: #ef4444;
     --color-info: #3b82f6;
@@ -74,11 +74,11 @@
     --radius-2xl: 32px;
     
     /* Shadows - Modern */
-    --shadow-sm: 0 2px 8px rgba(220, 38, 38, 0.15);
-    --shadow-md: 0 4px 16px rgba(220, 38, 38, 0.2);
-    --shadow-lg: 0 8px 32px rgba(220, 38, 38, 0.25);
-    --shadow-xl: 0 16px 48px rgba(220, 38, 38, 0.3);
-    --shadow-red: 0 0 40px rgba(220, 38, 38, 0.4);
+    --shadow-sm: 0 2px 8px rgba(85, 169, 192, 0.15);
+    --shadow-md: 0 4px 16px rgba(85, 169, 192, 0.2);
+    --shadow-lg: 0 8px 32px rgba(85, 169, 192, 0.25);
+    --shadow-xl: 0 16px 48px rgba(85, 169, 192, 0.3);
+    --shadow-red: 0 0 40px rgba(85, 169, 192, 0.4);
     
     /* Transitions */
     --transition-fast: 0.2s ease;
@@ -116,13 +116,10 @@ body::before {
     left: 0;
     right: 0;
     bottom: 0;
-    background: 
-        radial-gradient(circle at 10% 20%, rgba(220, 38, 38, 0.1) 0%, transparent 30%),
-        radial-gradient(circle at 90% 80%, rgba(220, 38, 38, 0.08) 0%, transparent 30%),
-        radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.05) 0%, transparent 50%),
-        linear-gradient(45deg, rgba(220, 38, 38, 0.02) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(220, 38, 38, 0.02) 25%, transparent 25%);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    background:
+        radial-gradient(circle at 100% 0%, #55A9C0 0%, #14677D 25%, transparent 55%),
+        radial-gradient(circle at 0% 30%, #032A35 0%, transparent 50%),
+        #020C10;
     pointer-events: none;
     z-index: 0;
 }
@@ -234,7 +231,7 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: var(--space-6) var(--space-8);
-    background: linear-gradient(180deg, rgba(26, 10, 10, 0.95) 0%, rgba(45, 17, 17, 0.95) 100%);
+    background: linear-gradient(180deg, rgba(2, 12, 16, 0.95) 0%, rgba(3, 42, 53, 0.95) 100%);
     border-bottom: 3px solid var(--color-accent);
     position: sticky;
     top: 0;
@@ -258,7 +255,7 @@ header {
 .logo svg {
     width: 40px;
     height: 40px;
-    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.5));
+    filter: drop-shadow(0 0 10px rgba(85, 169, 192, 0.5));
 }
 
 nav {
@@ -1236,4 +1233,82 @@ main {
 
 .float {
     animation: float 3s ease-in-out infinite;
+}
+
+/* Bottom Tab Bar - Glassmorphism */
+.bottom-tab-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: linear-gradient(135deg, rgba(3, 42, 53, 0.8) 0%, rgba(2, 12, 16, 0.9) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(85, 169, 192, 0.3);
+    border-radius: 50px;
+    box-shadow:
+        0 8px 32px rgba(85, 169, 192, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    z-index: 1000;
+}
+
+.tab-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    transition: all var(--transition-normal);
+    text-decoration: none;
+    position: relative;
+}
+
+.tab-item svg {
+    width: 24px;
+    height: 24px;
+    transition: all var(--transition-normal);
+}
+
+.tab-item:hover {
+    color: var(--color-text-secondary);
+    transform: translateY(-2px);
+}
+
+.tab-item.active {
+    background: linear-gradient(135deg, rgba(85, 169, 192, 0.3) 0%, rgba(20, 103, 125, 0.4) 100%);
+    color: var(--color-text-primary);
+    box-shadow: 0 0 20px rgba(85, 169, 192, 0.3);
+}
+
+.tab-item.active svg {
+    stroke: var(--color-text-primary);
+    stroke-width: 2.5;
+}
+
+.tab-item:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Responsive - Hide bottom tab bar on desktop */
+@media (min-width: 769px) {
+    .bottom-tab-bar {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .bottom-tab-bar {
+        display: flex;
+    }
+    
+    /* Hide top nav bar on mobile */
+    .nav-bar {
+        display: none;
+    }
 }
