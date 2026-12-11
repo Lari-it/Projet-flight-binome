@@ -75,7 +75,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
+| Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
 | Lien de vérification envoyé à l'inscription | [ ] | … | … |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
@@ -160,6 +160,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
 | Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
 | Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
+| Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

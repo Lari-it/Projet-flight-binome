@@ -90,6 +90,14 @@ CREATE TABLE password_reset (
   used_at TEXT
 );
 
+CREATE TABLE email_verification (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at TEXT
+);
+
 CREATE INDEX idx_rental_customer ON rental(customer_id);
 CREATE INDEX idx_rental_dates ON rental(start_date, end_date);
 CREATE INDEX idx_line_vehicle ON rental_line(vehicle_id);
