@@ -33,7 +33,7 @@ class PasswordResetController {
                     // Log the link (in dev mode, no SMTP configured)
                     $resetLink = 'http://' . $_SERVER['HTTP_HOST'] . '/reset-password/' . $token;
                     $logMessage = "Password reset link for $email: $resetLink\n";
-                    file_put_contents(__DIR__ . '/../storage/logs/mail.log', $logMessage, FILE_APPEND);
+                    file_put_contents(__DIR__ . '/../log/mail.log', $logMessage, FILE_APPEND);
                 }
             }
             
