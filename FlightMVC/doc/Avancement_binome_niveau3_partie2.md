@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-11 |
-| 2 | Alertes du tableau de bord | En cours | … |
+| 2 | Alertes du tableau de bord | Terminé | 2026-12-11 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -71,8 +71,8 @@ Non, la corbeille ne doit pas etre videe automatiquement. L'administrateur doit 
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | ajoute colonne stock_threshold dans category |
 | Alerte de commandes en retard | [x] | 2026-12-11 | deja present dans DashboardModel |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | ajoute icônes ⚠️ et 📦 dans DashboardController |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | ajoute liens vers rentals et vehicles filtres |
 | Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | requete SQL dans DashboardModel |
 
 **Définitions retenues :**
@@ -171,7 +171,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Etape 1.1 | Devin | Ajout categories et agences dans TrashController | Verifie le fichier | Ajout des requetes et affichage |
+| Etape 1.2 | Devin | Restauration et suppression des categories/agences | Verifie le fichier | Ajout des verifications de dependances |
+| Etape 2.1 | Devin | Alerte de stock bas avec seuil | Verifie schema.sql et DashboardModel | Ajout colonne stock_threshold et requete SQL |
+| Etape 2.2 | Devin | Affichage alertes avec icones et liens | Verifie DashboardController | Ajout icones et liens filtres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -189,7 +192,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | 30 min | Etape 1 : Corbeille et restauration complete | Etape 2 : Alertes du tableau de bord | Aucun |
+| 2026-12-11 | 30 min | Etape 2 : Alertes du tableau de bord complete | Etape 3 : Preferences de l'utilisateur | Aucun |
 
 ---
 
@@ -197,8 +201,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | davida0207 (ETU 4037) |
+| Membre 2 (ETU 2) | Lari-it (ETU 4220) |
 
 ---
 
