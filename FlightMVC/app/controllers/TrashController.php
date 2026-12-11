@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class TrashController {
     private PDO $db;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->db = Flight::get('db');
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -142,7 +144,8 @@ class TrashController {
         // Restore
         $stmt = $this->db->prepare("UPDATE $table SET deleted_at = NULL WHERE id = ?");
         $stmt->execute([$id]);
-        
+        $this->auditLog->log(current_user()['id'], 'restore', $table, $id, null);
+
         flash('success', 'Élément restauré avec succès.');
         redirect('/trash');
     }
@@ -185,7 +188,8 @@ class TrashController {
         // Permanent delete
         $stmt = $this->db->prepare("DELETE FROM $table WHERE id = ?");
         $stmt->execute([$id]);
-        
+        $this->auditLog->logDelete(current_user()['id'], $table, $id, false);
+
         flash('success', 'Élément supprimé définitivement.');
         redirect('/trash');
     }

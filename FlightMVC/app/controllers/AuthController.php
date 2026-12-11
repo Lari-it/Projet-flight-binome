@@ -3,9 +3,27 @@ declare(strict_types=1);
 
 class AuthController {
     private User $userModel;
-    
+    private PDO $db;
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->userModel = new User();
+        $this->db = Flight::get('db');
+        $this->auditLog = new AuditLog();
+    }
+
+    private function createEmailVerificationToken(int $userId, string $email): void {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
+        $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
+
+        $stmt = $this->db->prepare('INSERT INTO email_verification (user_id, token_hash, expires_at) VALUES (?, ?, ?)');
+        $stmt->execute([$userId, $tokenHash, $expiresAt]);
+
+        // Log the verification link (in dev mode, no SMTP configured)
+        $verifyLink = 'http://' . $_SERVER['HTTP_HOST'] . '/verify-email/' . $token;
+        $logMessage = "Email verification link for $email: $verifyLink\n";
+        file_put_contents(__DIR__ . '/../log/mail.log', $logMessage, FILE_APPEND);
     }
     
     public function register(): void {
@@ -46,8 +64,9 @@ class AuthController {
             
             if (empty($errors)) {
                 try {
-                    $this->userModel->create($name, $email, $password);
-                    flash('success', 'Compte créé avec succès. Vous pouvez maintenant vous connecter.');
+                    $userId = $this->userModel->create($name, $email, $password);
+                    $this->createEmailVerificationToken($userId, $email);
+                    flash('success', 'Compte créé avec succès. Un lien de vérification a été envoyé à votre adresse email.');
                     redirect('/login');
                 } catch (Exception $e) {
                     log_error('Registration error: ' . $e->getMessage());
@@ -90,7 +109,11 @@ class AuthController {
                     $_SESSION[$rateLimitKey] = ['count' => 0, 'first_attempt' => time()];
                 }
                 $_SESSION[$rateLimitKey]['count']++;
-                
+
+                // Log failed login attempt
+                $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+                $this->auditLog->logFailedLogin($email, $ip);
+
                 flash('error', 'Identifiants incorrects.');
                 redirect('/login');
             }
@@ -105,12 +128,17 @@ class AuthController {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             unset($_SESSION[$rateLimitKey]);
-            
-            $intendedUrl = $_SESSION['_intended_url'] ?? '/';
-            unset($_SESSION['_intended_url']);
-            
-            flash('success', 'Connexion réussie.');
-            redirect($intendedUrl);
+
+            // Check if email is verified
+            if ($this->userModel->isEmailVerified($user['id'])) {
+                $intendedUrl = $_SESSION['_intended_url'] ?? '/';
+                unset($_SESSION['_intended_url']);
+                flash('success', 'Connexion réussie.');
+                redirect($intendedUrl);
+            } else {
+                flash('warning', 'Connexion réussie. Veuillez vérifier votre adresse email pour accéder à toutes les fonctionnalités.');
+                redirect('/profile');
+            }
         }
         
         require __DIR__ . '/../views/auth/login.php';
