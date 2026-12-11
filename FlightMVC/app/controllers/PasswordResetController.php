@@ -9,34 +9,59 @@ class PasswordResetController {
         $this->db = Flight::get('db');
         $this->userModel = new User();
     }
+
+    private function checkRateLimit(string $email): bool {
+        // Count requests in the last hour for this email
+        // Since tokens expire after 30 min, we check expires_at > now - 90 min
+        // (30 min validity + 60 min ago = 90 min to capture tokens created in last hour)
+        $stmt = $this->db->prepare('
+            SELECT COUNT(*) as count
+            FROM password_reset pr
+            JOIN user u ON pr.user_id = u.id
+            WHERE u.email = ?
+            AND pr.expires_at > datetime(\'now\', \'-90 minutes\')
+        ');
+        $stmt->execute([$email]);
+        $result = $stmt->fetch();
+
+        // Allow max 3 requests per hour
+        return ($result['count'] ?? 0) < 3;
+    }
     
     public function request(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
             $email = trim($_POST['email'] ?? '');
-            
+
+            // Rate limiting: max 3 requests per hour per email
+            if (!empty($email) && !$this->checkRateLimit($email)) {
+                flash('error', 'Trop de demandes de réinitialisation. Veuillez réessayer dans 1 heure.');
+                redirect('/forgot-password');
+                return;
+            }
+
             // Always show same message (don't reveal if email exists)
             if (!empty($email)) {
                 $user = $this->userModel->findByEmail($email);
-                
+
                 if ($user !== null && $user['is_active']) {
                     // Generate token
                     $token = bin2hex(random_bytes(32));
                     $tokenHash = hash('sha256', $token);
                     $expiresAt = date('Y-m-d H:i:s', strtotime('+30 minutes'));
-                    
+
                     // Store token
                     $stmt = $this->db->prepare('INSERT INTO password_reset (user_id, token_hash, expires_at) VALUES (?, ?, ?)');
                     $stmt->execute([$user['id'], $tokenHash, $expiresAt]);
-                    
+
                     // Log the link (in dev mode, no SMTP configured)
                     $resetLink = 'http://' . $_SERVER['HTTP_HOST'] . '/reset-password/' . $token;
                     $logMessage = "Password reset link for $email: $resetLink\n";
                     file_put_contents(__DIR__ . '/../log/mail.log', $logMessage, FILE_APPEND);
                 }
             }
-            
+
             flash('success', 'Si cet email existe, un lien de réinitialisation a été envoyé.');
             redirect('/login');
         }

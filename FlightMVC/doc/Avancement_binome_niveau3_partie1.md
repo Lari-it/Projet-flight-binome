@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | En cours | … |
+| 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -55,7 +55,7 @@
 | Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | déjà présent |
 | Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | déjà présent |
 | Message identique que le compte existe ou non | [x] | 2026-12-11 | déjà présent |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ajouté |
 
 **Choix à justifier :**
 
@@ -157,7 +157,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
+| Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -171,7 +172,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
+| Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
 
 ---
 
