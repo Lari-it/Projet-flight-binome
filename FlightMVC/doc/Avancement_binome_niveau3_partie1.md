@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
-| 2 | Vérification de l'adresse e-mail | En cours | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -79,8 +79,8 @@
 | Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajouté |
 | Renvoi possible du lien | [x] | 2026-12-11 | ajouté |
 | Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ajouté |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ajouté |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | implémenté (changement après confirmation) |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -165,6 +165,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
 | Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
 | Étape 2.6 | Devin | Ajout du middleware EmailVerifiedMiddleware et vérification lors de la connexion | Créé EmailVerifiedMiddleware et ajouté aux routes principales, modifié AuthController pour vérifier l'email | Bloque l'accès aux fonctionnalités principales si email non vérifié, redirige vers profil |
+| Étape 2.7 | Devin | Gestion du changement d'adresse avec vérification avant remplacement | Ajout de la table email_change_request et méthode createEmailChangeToken() | Le changement d'email nécessite une vérification de la nouvelle adresse, l'ancienne reste active jusqu'à confirmation |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
