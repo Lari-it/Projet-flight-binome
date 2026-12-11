@@ -8,12 +8,12 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
+| Membre 1 (user git) | davida0207 |
+| ETU 1 (numéro étudiant du membre 1) | 4037 |
+| Membre 2 (user git) | Lari-it |
+| ETU 2 (numéro étudiant du membre 2) | 4220 |
+| Contexte choisi (gargote, papeterie, autre) | Location de véhicules |
+| Nom du projet | FlightMVC |
 | Adresse du dépôt Git | … |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -91,7 +91,7 @@ L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est r
 ## Étape 3 : Journal des actions sensibles
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
+|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | déjà présent dans schema.sql |
 | Connexions échouées enregistrées | [x] | 2026-12-11 | implémenté dans AuthController |
 | Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | implémenté dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController |
@@ -134,7 +134,7 @@ L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est r
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
 | Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
+| Jeton de réinitialisation déjà utilisé | Refus | … |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
 | Plusieurs demandes rapprochées | Limite appliquée | … |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
@@ -161,17 +161,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
-| Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
-| Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
-| Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
-| Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
-| Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
-| Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
-| Étape 2.6 | Devin | Ajout du middleware EmailVerifiedMiddleware et vérification lors de la connexion | Créé EmailVerifiedMiddleware et ajouté aux routes principales, modifié AuthController pour vérifier l'email | Bloque l'accès aux fonctionnalités principales si email non vérifié, redirige vers profil |
-| Étape 2.7 | Devin | Gestion du changement d'adresse avec vérification avant remplacement | Ajout de la table email_change_request et méthode createEmailChangeToken() | Le changement d'email nécessite une vérification de la nouvelle adresse, l'ancienne reste active jusqu'à confirmation |
-| Étape 3.1 | Devin | Ajout du logging des suppressions dans les contrôleurs | Vérifié que la table audit_log et le modèle AuditLog existent déjà | Ajout de $auditLog dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController avec appel à logDelete() pour soft/hard deletes et log() pour restore |
-| Étape 3.2 | Devin | Ajout de la route /admin/journal pour le journal d'audit | Vérifié que /admin/audit existe déjà via AuditController | Ajout de la route /admin/journal qui pointe vers le même AuditController::index() |
+| Étape 1 | Devin | Correction syntaxe dans PasswordResetController.php | Vérifié le fichier | Fix du chemin du fichier de log |
+| Étape 2 | Devin | Correction syntaxe dans AuthController.php | Vérifié le fichier | Fix de quelques erreurs de syntaxe |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -195,8 +186,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | davida0207 (ETU 4037) |
+| Membre 2 (ETU 2) | Lari-it (ETU 4220) |
 
 ---
 
