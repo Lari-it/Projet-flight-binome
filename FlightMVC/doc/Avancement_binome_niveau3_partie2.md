@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | En cours | … |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 2026-12-11 |
+| 2 | Alertes du tableau de bord | En cours | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -50,18 +50,18 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ajoute categories et agences dans TrashController |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Restauration d'un élément | [x] | 2026-12-11 | ajoute category et agency dans restore |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ajoute category et agency dans purge |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-11 | deja present dans TrashController |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | verification vehicules lies pour category et agency |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Un client restaure ses contrats (rentals) uniquement si le client n'a pas ete supprime. Une categorie ou une agence ne peut pas etre restauree si des vehicules y sont encore lies (contrainte RESTRICT dans schema.sql). Cette regle evite les incoherences de donnees et les violations de cles etrangeres.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non, la corbeille ne doit pas etre videe automatiquement. L'administrateur doit controler manuellement la suppression definitive pour eviter toute perte accidentelle de donnees. Les elements peuvent etre gardes indefiniment tant qu'ils ne genent pas les performances de la base.
 
 ---
 
@@ -69,21 +69,27 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | ajoute colonne stock_threshold dans category |
+| Alerte de commandes en retard | [x] | 2026-12-11 | deja present dans DashboardModel |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | requete SQL dans DashboardModel |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : Seuil propre a chaque categorie (colonne stock_threshold dans table category, defaut 3)
+- Critère d'une commande en retard : Contrat avec status = ongoing et end_date < date du jour
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT c.id as category_id, c.label as category_label, c.stock_threshold,
+       COUNT(v.id) as available_count
+FROM category c
+LEFT JOIN vehicle v ON v.category_id = c.id AND v.status = 'available' AND v.deleted_at IS NULL
+WHERE c.deleted_at IS NULL
+GROUP BY c.id
+HAVING available_count < c.stock_threshold OR (c.stock_threshold > 0 AND available_count = 0)
 ```
 
 ---

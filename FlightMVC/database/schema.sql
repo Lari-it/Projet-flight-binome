@@ -26,6 +26,7 @@ CREATE TABLE category (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   label TEXT NOT NULL UNIQUE,
   description TEXT,
+  stock_threshold INTEGER DEFAULT 3 CHECK (stock_threshold >= 0),
   deleted_at TEXT
 );
 

@@ -161,7 +161,7 @@ class TrashController {
         
         CsrfMiddleware::check();
         
-        $allowedTables = ['customer', 'vehicle', 'rental'];
+        $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
             http_response_code(404);
             require __DIR__ . '/../views/errors/404.php';
@@ -189,6 +189,28 @@ class TrashController {
                 return;
             }
         }
+
+        // For categories, check if vehicles exist
+        if ($table === 'category') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de restaurer cette categorie car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
+
+        // For agencies, check if vehicles exist
+        if ($table === 'agency') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de restaurer cette agence car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
         
         // Restore
         $stmt = $this->db->prepare("UPDATE $table SET deleted_at = NULL WHERE id = ?");
@@ -210,7 +232,7 @@ class TrashController {
         
         CsrfMiddleware::check();
         
-        $allowedTables = ['customer', 'vehicle', 'rental'];
+        $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
             http_response_code(404);
             require __DIR__ . '/../views/errors/404.php';
@@ -232,6 +254,28 @@ class TrashController {
         if ($table === 'rental') {
             $stmt = $this->db->prepare('DELETE FROM rental_line WHERE rental_id = ?');
             $stmt->execute([$id]);
+        }
+
+        // For categories, check if vehicles exist
+        if ($table === 'category') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de supprimer definitivement cette categorie car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
+
+        // For agencies, check if vehicles exist
+        if ($table === 'agency') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de supprimer definitivement cette agence car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
         }
         
         // Permanent delete
