@@ -34,9 +34,13 @@ class PasswordResetController {
 
             $email = trim($_POST['email'] ?? '');
 
-            // Rate limiting: max 3 requests per hour per email
-            if (!empty($email) && !$this->checkRateLimit($email)) {
-                flash('error', 'Trop de demandes de réinitialisation. Veuillez réessayer dans 1 heure.');
+            // Rate limiting: check if too many requests in last hour (using expires_at as proxy)
+            $stmt = $this->db->prepare('SELECT COUNT(*) FROM password_reset WHERE expires_at > datetime(\'now\', \'-30 minutes\')');
+            $stmt->execute();
+            $recentRequests = (int) $stmt->fetchColumn();
+
+            if ($recentRequests >= 10) {
+                flash('error', 'Trop de demandes de réinitialisation. Veuillez réessayer dans une heure.');
                 redirect('/forgot-password');
                 return;
             }
@@ -46,6 +50,17 @@ class PasswordResetController {
                 $user = $this->userModel->findByEmail($email);
 
                 if ($user !== null && $user['is_active']) {
+                    // Check if user already has a valid token in last hour
+                    $stmt = $this->db->prepare('SELECT COUNT(*) FROM password_reset WHERE user_id = ? AND expires_at > datetime(\'now\') AND used_at IS NULL');
+                    $stmt->execute([$user['id']]);
+                    $existingValidToken = (int) $stmt->fetchColumn();
+
+                    if ($existingValidToken > 0) {
+                        flash('success', 'Si cet email existe, un lien de réinitialisation a été envoyé.');
+                        redirect('/login');
+                        return;
+                    }
+
                     // Generate token
                     $token = bin2hex(random_bytes(32));
                     $tokenHash = hash('sha256', $token);
@@ -79,14 +94,21 @@ class PasswordResetController {
     
     public function reset(string $token): void {
         $tokenHash = hash('sha256', $token);
-        
+
         // Check token
         $stmt = $this->db->prepare('SELECT pr.*, u.id as user_id FROM password_reset pr JOIN user u ON pr.user_id = u.id WHERE pr.token_hash = ? AND pr.used_at IS NULL AND pr.expires_at > datetime(\'now\')');
         $stmt->execute([$tokenHash]);
         $reset = $stmt->fetch();
-        
+
         if ($reset === null) {
             flash('error', 'Ce lien de réinitialisation est invalide ou a expiré.');
+            redirect('/forgot-password');
+            return;
+        }
+
+        // Check if token is already used (double-check)
+        if ($reset['used_at'] !== null) {
+            flash('error', 'Ce lien de réinitialisation a déjà été utilisé.');
             redirect('/forgot-password');
             return;
         }
