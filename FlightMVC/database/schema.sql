@@ -7,6 +7,7 @@ CREATE TABLE user (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','manager','admin')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  email_verified_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -27,7 +28,6 @@ CREATE TABLE category (
   description TEXT,
   stock_threshold INTEGER DEFAULT 3 CHECK (stock_threshold >= 0),
   deleted_at TEXT
-  description TEXT
 );
 
 CREATE TABLE agency (
@@ -35,7 +35,8 @@ CREATE TABLE agency (
   name TEXT NOT NULL,
   city TEXT NOT NULL,
   address TEXT,
-  phone TEXT
+  phone TEXT,
+  deleted_at TEXT
 );
 
 CREATE TABLE vehicle (

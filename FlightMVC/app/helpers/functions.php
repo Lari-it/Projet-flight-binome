@@ -92,13 +92,20 @@ function redirect(string $url): void {
 }
 
 /**
+ * Get current authenticated user ID
+ */
+function current_user_id(): ?int {
+    return $_SESSION['user_id'] ?? null;
+}
+
+/**
  * Get current authenticated user
  */
 function current_user(): ?array {
     if (!isset($_SESSION['user_id'])) {
         return null;
     }
-    
+
     static $user = null;
     if ($user === null) {
         $pdo = Flight::get('db');
@@ -106,7 +113,7 @@ function current_user(): ?array {
         $stmt->execute([$_SESSION['user_id']]);
         $user = $stmt->fetch();
     }
-    
+
     return $user ?: null;
 }
 

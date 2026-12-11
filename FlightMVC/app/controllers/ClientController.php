@@ -36,64 +36,17 @@ class ClientController {
         if (can('clients.create')) {
             $content .= '<p><a href="/clients/new">Nouveau client</a></p>';
         }
-        
-        // Table
-        if (empty($result['items'])) {
-            $content .= '<p>Aucun client ne correspond aux critères de recherche.</p>';
-        } else {
-            $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th><a href="/clients?sort=last_name&dir=' . ($sort === 'last_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Nom</a></th>';
-            $content .= '<th><a href="/clients?sort=first_name&dir=' . ($sort === 'first_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prénom</a></th>';
-            $content .= '<th>Téléphone</th><th>Email</th><th>Permis</th><th>Actions</th></tr>';
 
-            foreach ($result['items'] as $customer) {
-            $content .= '<tr>';
-            $content .= '<td>' . e($customer['last_name']) . '</td>';
-            $content .= '<td>' . e($customer['first_name']) . '</td>';
-            $content .= '<td>' . e($customer['phone']) . '</td>';
-            $content .= '<td>' . e($customer['email'] ?? '-') . '</td>';
-            $content .= '<td>' . e($customer['license_number']) . '</td>';
-            $content .= '<td>';
-            $content .= '<a href="/clients/' . $customer['id'] . '">Voir</a> ';
-            if (can('clients.edit')) {
-                $content .= '<a href="/clients/' . $customer['id'] . '/edit">Modifier</a> ';
-            }
-            if (can('clients.delete')) {
-                $content .= '<a href="/clients/' . $customer['id'] . '/delete">Supprimer</a>';
-            }
-                $content .= '</td>';
-                $content .= '</tr>';
-            }
-
-            $content .= '</table>';
-        }
-        
-        // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
         // Empty state
         if (empty($result['items'])) {
-            $content .= '<div class="empty-state">';
-            $content .= '<div class="empty-state-icon">👥</div>';
-            $content .= '<div class="empty-state-title">Aucun client trouvé</div>';
-            $content .= '<p>';
-            if ($q !== '') {
-                $content .= 'Aucun client ne correspond à votre recherche. <a href="/clients">Effacer les filtres</a>';
-            } else {
-                $content .= 'Commencez par ajouter votre premier client.';
-                if (can('clients.create')) {
-                    $content .= ' <a href="/clients/new">Créer un client</a>';
-                }
-            }
-            $content .= '</p>';
-            $content .= '</div>';
+            $content .= '<p>Aucun client ne correspond aux critères de recherche.</p>';
         } else {
             // Table
             $content .= '<table border="1" cellpadding="5">';
             $content .= '<tr><th><a href="/clients?sort=last_name&dir=' . ($sort === 'last_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Nom</a></th>';
             $content .= '<th><a href="/clients?sort=first_name&dir=' . ($sort === 'first_name' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prénom</a></th>';
             $content .= '<th>Téléphone</th><th>Email</th><th>Permis</th><th>Actions</th></tr>';
-            
+
             foreach ($result['items'] as $customer) {
                 $content .= '<tr>';
                 $content .= '<td>' . e($customer['last_name']) . '</td>';
@@ -112,14 +65,14 @@ class ClientController {
                 $content .= '</td>';
                 $content .= '</tr>';
             }
-            
+
             $content .= '</table>';
-            
+
             // Pagination
             $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q]);
             $content .= render_pagination($page, $result['pages'], $result['total'], '/clients', $params);
         }
-        
+
         require __DIR__ . '/../views/layout.php';
     }
     

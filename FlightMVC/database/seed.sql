@@ -1,9 +1,9 @@
 -- Users (password hashes generated with make_seed_hash.php)
-INSERT INTO user (name, email, password_hash, role, is_active) VALUES
-('Admin', 'admin@demo.mg', '$2y$10$DWlugfKMLD.RaV5XabHOS.BXAAK/lcQmaIVyfGxJI87/lzp2Cb.Me', 'admin', 1),
-('Gestionnaire', 'gestion@demo.mg', '$2y$10$fh2zZkbLOV3kd2pXWIRrauZUkhKsufJX.XbENsjmcG0yrjMxGXcEa', 'manager', 1),
-('Agent', 'agent@demo.mg', '$2y$10$nnYCQUFJ/ztDjkcIa1E5tuBueESIrHkyKiEd6PKsoL9IuU/gJetBG', 'user', 1),
-('Agent 2', 'agent2@demo.mg', '$2y$10$/Pb3aT5NGKnj20rdbT2BQOAsK/tk8MDeI7qY/uVMmn5Rei4B/qDRe', 'user', 1);
+INSERT INTO user (name, email, password_hash, role, is_active, email_verified_at) VALUES
+('Admin', 'admin@demo.mg', '$2y$10$DWlugfKMLD.RaV5XabHOS.BXAAK/lcQmaIVyfGxJI87/lzp2Cb.Me', 'admin', 1, datetime('now')),
+('Gestionnaire', 'gestion@demo.mg', '$2y$10$fh2zZkbLOV3kd2pXWIRrauZUkhKsufJX.XbENsjmcG0yrjMxGXcEa', 'manager', 1, datetime('now')),
+('Agent', 'agent@demo.mg', '$2y$10$nnYCQUFJ/ztDjkcIa1E5tuBueESIrHkyKiEd6PKsoL9IuU/gJetBG', 'user', 1, datetime('now')),
+('Agent 2', 'agent2@demo.mg', '$2y$10$/Pb3aT5NGKnj20rdbT2BQOAsK/tk8MDeI7qY/uVMmn5Rei4B/qDRe', 'user', 1, datetime('now'));
 
 -- Categories
 INSERT INTO category (label, description) VALUES
