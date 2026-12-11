@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | En cours | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,7 +75,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
 | Lien de vérification envoyé à l'inscription | [ ] | … | … |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
@@ -159,6 +159,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
 | Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
+| Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

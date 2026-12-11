@@ -7,6 +7,7 @@ CREATE TABLE user (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','manager','admin')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  email_verified_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
