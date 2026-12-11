@@ -125,8 +125,9 @@ class RentalController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         $lines = $this->rentalModel->getLines($id);
+        $statusHistory = $this->rentalModel->getStatusHistory($id);
         
         $content = '<h1>Détail Contrat #' . $rental['id'] . '</h1>';
         $content .= '<p><strong>Client:</strong> ' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</p>';
@@ -166,7 +167,25 @@ class RentalController {
         }
         
         $content .= '</table>';
-        
+
+        // Status history
+        if (!empty($statusHistory)) {
+            $content .= '<h2>Historique des changements de statut</h2>';
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr>';
+
+            foreach ($statusHistory as $history) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($history['changed_at']) . '</td>';
+                $content .= '<td>' . e($history['old_status'] ?? '-') . '</td>';
+                $content .= '<td>' . e($history['new_status']) . '</td>';
+                $content .= '<td>' . e($history['user_name']) . '</td>';
+                $content .= '</tr>';
+            }
+
+            $content .= '</table>';
+        }
+
         require __DIR__ . '/../views/layout.php';
     }
     
@@ -462,8 +481,12 @@ class RentalController {
             CsrfMiddleware::check();
             
             try {
-                $this->rentalModel->updateStatus($id, 'finished');
-                flash('success', 'Contrat clôturé avec succès.');
+                $result = $this->rentalModel->updateStatus($id, 'finished', current_user()['id']);
+                if (!$result) {
+                    flash('error', 'Transition de statut non autorisée.');
+                } else {
+                    flash('success', 'Contrat clôturé avec succès.');
+                }
             } catch (Exception $e) {
                 log_error('Rental finish error: ' . $e->getMessage());
                 flash('error', 'Une erreur est survenue.');
@@ -507,15 +530,19 @@ class RentalController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
             try {
-                $this->rentalModel->updateStatus($id, 'cancelled');
-                flash('success', 'Contrat annulé avec succès.');
+                $result = $this->rentalModel->updateStatus($id, 'cancelled', current_user()['id']);
+                if (!$result) {
+                    flash('error', 'Transition de statut non autorisée.');
+                } else {
+                    flash('success', 'Contrat annulé avec succès.');
+                }
             } catch (Exception $e) {
                 log_error('Rental cancel error: ' . $e->getMessage());
                 flash('error', 'Une erreur est survenue.');
             }
-            
+
             redirect('/rentals/' . $id);
         }
         

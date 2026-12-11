@@ -87,6 +87,15 @@ CREATE TABLE password_reset (
   used_at TEXT
 );
 
+CREATE TABLE rental_status_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rental_id INTEGER NOT NULL REFERENCES rental(id) ON DELETE CASCADE,
+  old_status TEXT,
+  new_status TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX idx_rental_customer ON rental(customer_id);
 CREATE INDEX idx_rental_dates ON rental(start_date, end_date);
 CREATE INDEX idx_line_vehicle ON rental_line(vehicle_id);
