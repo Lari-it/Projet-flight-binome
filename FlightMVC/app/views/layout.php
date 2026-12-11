@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../utils/helpers.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -100,9 +101,10 @@
             <div class="user-info" role="region" aria-label="Informations utilisateur">
                 <span><?= e(current_user()['name']) ?> (<?= e(current_user()['role']) ?>)</span>
                 <a href="/profile">Profil</a>
+                <a href="/preferences">Preferences</a>
                 <form method="POST" action="/logout" style="display: inline;">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn" style="padding: 8px 16px; font-size: 12px;">Déconnexion</button>
+                    <button type="submit" class="btn" style="padding: 8px 16px; font-size: 12px;">Deconnexion</button>
                 </form>
             </div>
         <?php endif; ?>

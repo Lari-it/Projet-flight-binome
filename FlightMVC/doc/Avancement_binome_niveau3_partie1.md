@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | davida0207 |
+| ETU 1 (numéro étudiant du membre 1) | 4037 |
+| Membre 2 (user git) | Lari-it |
+| ETU 2 (numéro étudiant du membre 2) | 4220 |
+| Contexte choisi (gargote, papeterie, autre) | Location de vehicules |
+| Nom du projet | FlightMVC |
+| Adresse du dépôt Git | https://github.com/Lari-it/Projet-flight-binome.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -49,25 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [x] | 2026-12-11 | déjà présent |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-11 | déjà présent |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-11 | déjà présent (fix log path) |
-| Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | déjà présent |
-| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | déjà présent |
-| Message identique que le compte existe ou non | [x] | 2026-12-11 | déjà présent |
-| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ajouté |
+| Page de demande de réinitialisation | [x] | 2026-12-11 | deja present |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-11 | deja present |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-11 | deja present (fix log path) |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | deja present |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | deja present |
+| Message identique que le compte existe ou non | [x] | 2026-12-11 | deja present |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ajoute |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : 30 minutes - compromis entre sécurité et convivialité
-- Jeton stocké en clair ou haché, avec la raison : Haché (SHA256) pour éviter la fuite en cas d'accès à la base
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Simulé via fichier log (app/log/mail.log)
+- Durée de validité du jeton et raison de ce choix : 30 minutes - compromis entre securite et convivialite
+- Jeton stocké en clair ou haché, avec la raison : Hache (SHA256) pour eviter la fuite en cas d'acces a la base
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Simule via fichier log (app/log/mail.log)
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-1. L'expiration limite la fenêtre d'attaque si le jeton est compromis ou intercepté.
-2. L'usage unique empêche la réutilisation du même lien par un attaquant après une réinitialisation réussie.
-3. Ces deux mesures réduisent le risque de prise de contrôle de compte par réinitialisation malveillante.
+1. L'expiration limite la fenetre d'attaque si le jeton est compromis ou intercepte.
+2. L'usage unique empeche la reutilisation du meme lien par un attaquant apres une reinitialisation reussie.
+3. Ces deux mesures reduisent le risque de prise de controle de compte par reinitialisation malveillante.
 
 ---
 
@@ -75,40 +75,40 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
-| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajouté |
-| Renvoi possible du lien | [x] | 2026-12-11 | ajouté |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ajouté |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ajouté |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | implémenté (changement après confirmation) |
+| Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajoute a schema.sql |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajoute |
+| Renvoi possible du lien | [x] | 2026-12-11 | ajoute |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ajoute |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ajoute |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | implemente (changement apres confirmation) |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est redirigé vers le profil avec un message d'avertissement. Toutes les fonctionnalités principales (clients, catégories, agences, véhicules, locations, dashboard) sont bloquées par le middleware EmailVerifiedMiddleware. Seul le profil reste accessible pour permettre le renvoi du lien de vérification. Cette approche évite de bloquer complètement l'accès tout en encourageant la vérification.
+L'utilisateur peut se connecter meme si l'email n'est pas verifie, mais est redirige vers le profil avec un message d'avertissement. Toutes les fonctionnalites principales (clients, categories, agences, vehicules, locations, dashboard) sont bloquees par le middleware EmailVerifiedMiddleware. Seul le profil reste accessible pour permettre le renvoi du lien de verification. Cette approche evite de bloquer completement l'acces tout en encourageant la verification.
 
 ---
 
 ## Étape 3 : Journal des actions sensibles
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | déjà présent dans schema.sql |
-| Connexions échouées enregistrées | [x] | 2026-12-11 | implémenté dans AuthController |
-| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | implémenté dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController |
-| Changements de rôle enregistrés | [x] | 2026-12-11 | implémenté dans AdminController |
-| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | AuditController avec vérification de permission 'audit' |
-| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | implémenté dans AuditController avec pagination et filtres |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | seules les actions, tables, IDs et métadonnées non sensibles sont enregistrées |
+|---|---|---|
+| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | deja present dans schema.sql |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | implemente dans AuthController |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | implemente dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | implemente dans AdminController |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | AuditController avec verification de permission 'audit' |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | implemente dans AuditController avec pagination et filtres |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | seules les actions, tables, IDs et metadonnees non sensibles sont enregistrees |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| login_failed | Permet de détecter les tentatives d'intrusion et les attaques par force brute en journalisant les échecs de connexion avec l'email et l'IP |
-| soft_delete | Permet la traçabilité des suppressions logiques (clients, véhicules, catégories, agences, contrats) pour savoir qui a supprimé quoi et quand |
-| hard_delete | Permet la traçabilité des suppressions définitives (via la corbeille) pour garantir qu'aucune suppression irréversible n'est effectuée sans trace |
-| role_changed | Permet de surveiller les changements de droits d'accès qui sont des actions sensibles pouvant impacter la sécurité du système |
-| restore | Permet de suivre les restaurations d'éléments supprimés pour maintenir la traçabilité complète du cycle de vie des données |
+| login_failed | Permet de detecter les tentatives d'intrusion et les attaques par force brute en journalisant les echecs de connexion avec l'email et l'IP |
+| soft_delete | Permet la tracabilite des suppressions logiques (clients, vehicules, categories, agences, contrats) pour savoir qui a supprime quoi et quand |
+| hard_delete | Permet la tracabilite des suppressions definitives (via la corbeille) pour garantir qu'aucune suppression irreversible n'est effectuee sans trace |
+| role_changed | Permet de surveiller les changements de droits d'acces qui sont des actions sensibles pouvant impacter la securite du systeme |
+| restore | Permet de suivre les restaurations d'elements supprimes pour maintenir la tracabilite complete du cycle de vie des donnees |
 
 ---
 
@@ -134,7 +134,7 @@ L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est r
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
 | Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
+| Jeton de réinitialisation déjà utilisé | Refus | … |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
 | Plusieurs demandes rapprochées | Limite appliquée | … |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
@@ -161,17 +161,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
-| Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
-| Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
-| Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
-| Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
-| Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
-| Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
-| Étape 2.6 | Devin | Ajout du middleware EmailVerifiedMiddleware et vérification lors de la connexion | Créé EmailVerifiedMiddleware et ajouté aux routes principales, modifié AuthController pour vérifier l'email | Bloque l'accès aux fonctionnalités principales si email non vérifié, redirige vers profil |
-| Étape 2.7 | Devin | Gestion du changement d'adresse avec vérification avant remplacement | Ajout de la table email_change_request et méthode createEmailChangeToken() | Le changement d'email nécessite une vérification de la nouvelle adresse, l'ancienne reste active jusqu'à confirmation |
-| Étape 3.1 | Devin | Ajout du logging des suppressions dans les contrôleurs | Vérifié que la table audit_log et le modèle AuditLog existent déjà | Ajout de $auditLog dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController avec appel à logDelete() pour soft/hard deletes et log() pour restore |
-| Étape 3.2 | Devin | Ajout de la route /admin/journal pour le journal d'audit | Vérifié que /admin/audit existe déjà via AuditController | Ajout de la route /admin/journal qui pointe vers le même AuditController::index() |
+| Étape 1 | Devin | Correction syntaxe dans PasswordResetController.php | Verifie le fichier | Fix du chemin du fichier de log |
+| Étape 2 | Devin | Correction syntaxe dans AuthController.php | Verifie le fichier | Fix de quelques erreurs de syntaxe |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -185,9 +176,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-11 | 1h | Étape 1 : Mot de passe oublié | Étape 2 : Vérification email | Aucun |
-| 2026-12-11 | 1h | Étape 2 : Vérification email complète | Étape 3 : Journal des actions sensibles | Aucun |
-| 2026-12-11 | 1h | Étape 3 : Journal des actions sensibles complète | Étape 4 : Historique des statuts | Aucun |
+| 2026-12-11 | 1h | Etape 1 : Mot de passe oublie | Etape 2 : Verification email | Aucun |
+| 2026-12-11 | 1h | Etape 2 : Verification email complete | Etape 3 : Journal des actions sensibles | Aucun |
+| 2026-12-11 | 1h | Etape 3 : Journal des actions sensibles complete | Etape 4 : Historique des statuts | Aucun |
 
 ---
 
@@ -195,8 +186,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | davida0207 (ETU 4037) |
+| Membre 2 (ETU 2) | Lari-it (ETU 4220) |
 
 ---
 
