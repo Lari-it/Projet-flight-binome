@@ -63,17 +63,31 @@ class VehicleController {
             $content .= '<p><a href="/vehicles/new">Nouveau véhicule</a></p>';
         }
         
-        // Table
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
-        $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
-        $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
-        $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
-        $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
-        
+        // Empty state
         if (empty($result['items'])) {
-            $content .= '<p>Aucun véhicule ne correspond à votre recherche.</p>';
+            $content .= '<div class="empty-state">';
+            $content .= '<div class="empty-state-icon">🚗</div>';
+            $content .= '<div class="empty-state-title">Aucun véhicule trouvé</div>';
+            $content .= '<p>';
+            if ($q !== '' || $categoryId !== null || $agencyId !== null || $status !== null) {
+                $content .= 'Aucun véhicule ne correspond à vos filtres. <a href="/vehicles">Effacer les filtres</a>';
+            } else {
+                $content .= 'Commencez par ajouter votre premier véhicule.';
+                if (can('vehicles.create')) {
+                    $content .= ' <a href="/vehicles/new">Créer un véhicule</a>';
+                }
+            }
+            $content .= '</p>';
+            $content .= '</div>';
         } else {
+            // Table
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
+            $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
+            $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
+            $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
+            $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
+            
             foreach ($result['items'] as $vehicle) {
                 $content .= '<tr>';
                 $content .= '<td>' . e($vehicle['plate']) . '</td>';
@@ -95,22 +109,12 @@ class VehicleController {
                 $content .= '</td>';
                 $content .= '</tr>';
             }
+            
             $content .= '</table>';
-        }
-        
-        // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $result['pages']; $i++) {
-                $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]));
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/vehicles?' . $params . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
+            
+            // Pagination
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/vehicles', $params);
         }
         
         require __DIR__ . '/../views/layout.php';

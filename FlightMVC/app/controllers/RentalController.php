@@ -5,13 +5,11 @@ class RentalController {
     private Rental $rentalModel;
     private Customer $customerModel;
     private Vehicle $vehicleModel;
-    private AuditLog $auditLog;
-
+    
     public function __construct() {
         $this->rentalModel = new Rental();
         $this->customerModel = new Customer();
         $this->vehicleModel = new Vehicle();
-        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -52,13 +50,27 @@ class RentalController {
             $content .= '<p><a href="/rentals/new">Nouveau contrat</a></p>';
         }
         
-        // Table
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Statut</th><th>Total</th><th>Employé</th><th>Actions</th></tr>';
-        
+        // Empty state
         if (empty($result['items'])) {
-            $content .= '<p>Aucun contrat ne correspond à votre recherche.</p>';
+            $content .= '<div class="empty-state">';
+            $content .= '<div class="empty-state-icon">📋</div>';
+            $content .= '<div class="empty-state-title">Aucun contrat trouvé</div>';
+            $content .= '<p>';
+            if ($q !== '' || $status !== null || $agencyId !== null || $from !== null || $to !== null) {
+                $content .= 'Aucun contrat ne correspond à vos filtres. <a href="/rentals">Effacer les filtres</a>';
+            } else {
+                $content .= 'Commencez par créer votre premier contrat de location.';
+                if (can('rentals.create')) {
+                    $content .= ' <a href="/rentals/new">Créer un contrat</a>';
+                }
+            }
+            $content .= '</p>';
+            $content .= '</div>';
         } else {
+            // Table
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Statut</th><th>Total</th><th>Employé</th><th>Actions</th></tr>';
+            
             foreach ($result['items'] as $rental) {
                 $content .= '<tr>';
                 $content .= '<td><a href="/rentals/' . $rental['id'] . '">' . $rental['id'] . '</a></td>';
@@ -82,22 +94,12 @@ class RentalController {
                 $content .= '</td>';
                 $content .= '</tr>';
             }
+            
             $content .= '</table>';
-        }
-        
-        // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $result['pages']; $i++) {
-                $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'status' => $status, 'agency_id' => $agencyId, 'from' => $from, 'to' => $to]));
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/rentals?' . $params . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
+
+            // Pagination
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'status' => $status, 'agency_id' => $agencyId, 'from' => $from, 'to' => $to]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/rentals', $params);
         }
         
         require __DIR__ . '/../views/layout.php';
@@ -112,8 +114,9 @@ class RentalController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         $lines = $this->rentalModel->getLines($id);
+        $statusHistory = $this->rentalModel->getStatusHistory($id);
         
         $content = '<h1>Détail Contrat #' . $rental['id'] . '</h1>';
         $content .= '<p><strong>Client:</strong> ' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</p>';
@@ -153,7 +156,25 @@ class RentalController {
         }
         
         $content .= '</table>';
-        
+
+        // Status history
+        if (!empty($statusHistory)) {
+            $content .= '<h2>Historique des changements de statut</h2>';
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr>';
+
+            foreach ($statusHistory as $history) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($history['changed_at']) . '</td>';
+                $content .= '<td>' . e($history['old_status'] ?? '-') . '</td>';
+                $content .= '<td>' . e($history['new_status']) . '</td>';
+                $content .= '<td>' . e($history['user_name']) . '</td>';
+                $content .= '</tr>';
+            }
+
+            $content .= '</table>';
+        }
+
         require __DIR__ . '/../views/layout.php';
     }
     
@@ -449,8 +470,12 @@ class RentalController {
             CsrfMiddleware::check();
             
             try {
-                $this->rentalModel->updateStatus($id, 'finished');
-                flash('success', 'Contrat clôturé avec succès.');
+                $result = $this->rentalModel->updateStatus($id, 'finished', current_user()['id']);
+                if (!$result) {
+                    flash('error', 'Transition de statut non autorisée.');
+                } else {
+                    flash('success', 'Contrat clôturé avec succès.');
+                }
             } catch (Exception $e) {
                 log_error('Rental finish error: ' . $e->getMessage());
                 flash('error', 'Une erreur est survenue.');
@@ -494,15 +519,19 @@ class RentalController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
             try {
-                $this->rentalModel->updateStatus($id, 'cancelled');
-                flash('success', 'Contrat annulé avec succès.');
+                $result = $this->rentalModel->updateStatus($id, 'cancelled', current_user()['id']);
+                if (!$result) {
+                    flash('error', 'Transition de statut non autorisée.');
+                } else {
+                    flash('success', 'Contrat annulé avec succès.');
+                }
             } catch (Exception $e) {
                 log_error('Rental cancel error: ' . $e->getMessage());
                 flash('error', 'Une erreur est survenue.');
             }
-            
+
             redirect('/rentals/' . $id);
         }
         
@@ -557,7 +586,6 @@ class RentalController {
         
         try {
             $this->rentalModel->delete($id);
-            $this->auditLog->logDelete(current_user()['id'], 'rental', $id, true);
             flash('success', 'Contrat supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Rental deletion error: ' . $e->getMessage());

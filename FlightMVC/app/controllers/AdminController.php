@@ -54,18 +54,7 @@ class AdminController {
         $content .= '</table>';
         
         // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $result['pages']; $i++) {
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/admin/users?page=' . $i . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
-        }
+        $content .= render_pagination($page, $result['pages'], $result['total'], '/admin/users', []);
         
         $content .= '<p><a href="/">Retour</a></p>';
         

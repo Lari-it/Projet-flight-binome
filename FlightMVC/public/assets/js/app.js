@@ -4,10 +4,45 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Créer l'overlay de chargement global
+    const loadingOverlay = document.createElement('div');
+    loadingOverlay.id = 'loading-overlay';
+    loadingOverlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 10, 10, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        flex-direction: column;
+        gap: 16px;
+    `;
+    loadingOverlay.innerHTML = `
+        <div style="width: 48px; height: 48px; border: 3px solid rgba(255, 107, 53, 0.3); border-top-color: #ff6b35; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+        <span style="color: #fff; font-size: 14px;">Chargement...</span>
+    `;
+    document.body.appendChild(loadingOverlay);
+    
+    // Ajouter l'animation de spin
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+    
     // Anti double envoi sur les formulaires
     const forms = document.querySelectorAll('form');
     forms.forEach(form => {
         form.addEventListener('submit', function(e) {
+            // Afficher l'overlay de chargement
+            loadingOverlay.style.display = 'flex';
+            
             const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
             if (submitBtn && !submitBtn.disabled) {
                 submitBtn.disabled = true;
