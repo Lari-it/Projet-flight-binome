@@ -4,10 +4,12 @@ declare(strict_types=1);
 class AuthController {
     private User $userModel;
     private PDO $db;
+    private AuditLog $auditLog;
 
     public function __construct() {
         $this->userModel = new User();
         $this->db = Flight::get('db');
+        $this->auditLog = new AuditLog();
     }
 
     private function createEmailVerificationToken(int $userId, string $email): void {
@@ -107,7 +109,11 @@ class AuthController {
                     $_SESSION[$rateLimitKey] = ['count' => 0, 'first_attempt' => time()];
                 }
                 $_SESSION[$rateLimitKey]['count']++;
-                
+
+                // Log failed login attempt
+                $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+                $this->auditLog->logFailedLogin($email, $ip);
+
                 flash('error', 'Identifiants incorrects.');
                 redirect('/login');
             }

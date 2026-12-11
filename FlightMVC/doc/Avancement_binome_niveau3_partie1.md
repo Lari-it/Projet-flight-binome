@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
