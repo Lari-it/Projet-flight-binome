@@ -5,11 +5,13 @@ class RentalController {
     private Rental $rentalModel;
     private Customer $customerModel;
     private Vehicle $vehicleModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->rentalModel = new Rental();
         $this->customerModel = new Customer();
         $this->vehicleModel = new Vehicle();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -555,6 +557,7 @@ class RentalController {
         
         try {
             $this->rentalModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'rental', $id, true);
             flash('success', 'Contrat supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Rental deletion error: ' . $e->getMessage());

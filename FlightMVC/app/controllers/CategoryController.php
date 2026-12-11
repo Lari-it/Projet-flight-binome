@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class CategoryController {
     private Category $categoryModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->categoryModel = new Category();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -233,6 +235,7 @@ class CategoryController {
         
         try {
             $this->categoryModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'category', $id, true);
             flash('success', 'Catégorie supprimée avec succès.');
         } catch (Exception $e) {
             log_error('Category deletion error: ' . $e->getMessage());

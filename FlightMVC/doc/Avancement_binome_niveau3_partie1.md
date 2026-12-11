@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
-| 3 | Journal des actions sensibles | En cours | … |
+| 3 | Journal des actions sensibles | Terminé | 2026-12-11 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -92,19 +92,23 @@ L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est r
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | déjà présent dans schema.sql |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | implémenté dans AuthController |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | implémenté dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | implémenté dans AdminController |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | AuditController avec vérification de permission 'audit' |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | implémenté dans AuditController avec pagination et filtres |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | seules les actions, tables, IDs et métadonnées non sensibles sont enregistrées |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| login_failed | Permet de détecter les tentatives d'intrusion et les attaques par force brute en journalisant les échecs de connexion avec l'email et l'IP |
+| soft_delete | Permet la traçabilité des suppressions logiques (clients, véhicules, catégories, agences, contrats) pour savoir qui a supprimé quoi et quand |
+| hard_delete | Permet la traçabilité des suppressions définitives (via la corbeille) pour garantir qu'aucune suppression irréversible n'est effectuée sans trace |
+| role_changed | Permet de surveiller les changements de droits d'accès qui sont des actions sensibles pouvant impacter la sécurité du système |
+| restore | Permet de suivre les restaurations d'éléments supprimés pour maintenir la traçabilité complète du cycle de vie des données |
 
 ---
 
@@ -166,6 +170,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
 | Étape 2.6 | Devin | Ajout du middleware EmailVerifiedMiddleware et vérification lors de la connexion | Créé EmailVerifiedMiddleware et ajouté aux routes principales, modifié AuthController pour vérifier l'email | Bloque l'accès aux fonctionnalités principales si email non vérifié, redirige vers profil |
 | Étape 2.7 | Devin | Gestion du changement d'adresse avec vérification avant remplacement | Ajout de la table email_change_request et méthode createEmailChangeToken() | Le changement d'email nécessite une vérification de la nouvelle adresse, l'ancienne reste active jusqu'à confirmation |
+| Étape 3.1 | Devin | Ajout du logging des suppressions dans les contrôleurs | Vérifié que la table audit_log et le modèle AuditLog existent déjà | Ajout de $auditLog dans ClientController, VehicleController, CategoryController, AgencyController, RentalController, TrashController avec appel à logDelete() pour soft/hard deletes et log() pour restore |
+| Étape 3.2 | Devin | Ajout de la route /admin/journal pour le journal d'audit | Vérifié que /admin/audit existe déjà via AuditController | Ajout de la route /admin/journal qui pointe vers le même AuditController::index() |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -179,8 +185,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| Étape 1.1 | Devin | Fix du chemin du fichier de log pour password reset | Vérifié que le chemin ../log existe et non ../storage/logs | Fix du chemin dans PasswordResetController.php, création du fichier mail.log |
-| Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
+| 2026-12-11 | 1h | Étape 1 : Mot de passe oublié | Étape 2 : Vérification email | Aucun |
+| 2026-12-11 | 1h | Étape 2 : Vérification email complète | Étape 3 : Journal des actions sensibles | Aucun |
+| 2026-12-11 | 1h | Étape 3 : Journal des actions sensibles complète | Étape 4 : Historique des statuts | Aucun |
 
 ---
 

@@ -246,6 +246,9 @@ Flight::route('POST /trash/@table/@id/purge', function($table, $id) {
 Flight::route('GET /admin/audit', function() {
     (new AuditController())->index();
 });
+Flight::route('GET /admin/journal', function() {
+    (new AuditController())->index();
+});
 
 // Password Reset
 Flight::route('GET /forgot-password', function() {

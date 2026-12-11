@@ -5,11 +5,13 @@ class VehicleController {
     private Vehicle $vehicleModel;
     private Category $categoryModel;
     private Agency $agencyModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->vehicleModel = new Vehicle();
         $this->categoryModel = new Category();
         $this->agencyModel = new Agency();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -462,6 +464,7 @@ class VehicleController {
         
         try {
             $this->vehicleModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'vehicle', $id, true);
             flash('success', 'Véhicule supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Vehicle deletion error: ' . $e->getMessage());
