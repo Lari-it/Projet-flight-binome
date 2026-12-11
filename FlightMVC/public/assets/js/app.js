@@ -191,4 +191,178 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => msg.remove(), 300);
         }, 5000);
     });
+
+    // ============================================
+    // Gestion de la perte de connexion
+    // ============================================
+
+    // Indicateur de connexion (hors ligne / en ligne)
+    const onlineIndicator = document.createElement('div');
+    onlineIndicator.id = 'online-indicator';
+    onlineIndicator.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        padding: 12px 16px;
+        background: #28a745;
+        color: white;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 9998;
+        display: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    `;
+    onlineIndicator.innerHTML = '✓ Connexion rétablie';
+    document.body.appendChild(onlineIndicator);
+
+    // Indicateur hors ligne
+    const offlineIndicator = document.createElement('div');
+    offlineIndicator.id = 'offline-indicator';
+    offlineIndicator.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        padding: 12px 16px;
+        background: #dc3545;
+        color: white;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 9998;
+        display: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    `;
+    offlineIndicator.innerHTML = '⚠ Hors ligne - Vérifiez votre connexion';
+    document.body.appendChild(offlineIndicator);
+
+    // Détection de l'état de connexion
+    function updateOnlineStatus() {
+        if (navigator.onLine) {
+            offlineIndicator.style.display = 'none';
+            onlineIndicator.style.display = 'block';
+            setTimeout(() => {
+                onlineIndicator.style.display = 'none';
+            }, 3000);
+        } else {
+            onlineIndicator.style.display = 'none';
+            offlineIndicator.style.display = 'block';
+        }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Conservation de la saisie du formulaire en localStorage
+    const formInputs = document.querySelectorAll('form[data-save-form]');
+    formInputs.forEach(form => {
+        const formId = form.id || form.getAttribute('action') || 'form-' + Math.random().toString(36).substr(2, 9);
+        form.dataset.formId = formId;
+
+        // Restaurer les données sauvegardées
+        const savedData = localStorage.getItem('form_' + formId);
+        if (savedData) {
+            try {
+                const data = JSON.parse(savedData);
+                Object.keys(data).forEach(name => {
+                    const input = form.querySelector(`[name="${name}"]`);
+                    if (input) {
+                        input.value = data[name];
+                    }
+                });
+            } catch (e) {
+                console.error('Erreur lors de la restauration du formulaire:', e);
+            }
+        }
+
+        // Sauvegarder automatiquement les saisies
+        form.addEventListener('input', function() {
+            const formData = {};
+            form.querySelectorAll('input, select, textarea').forEach(input => {
+                if (input.name && input.type !== 'password' && input.type !== 'hidden') {
+                    formData[input.name] = input.value;
+                }
+            });
+            localStorage.setItem('form_' + formId, JSON.stringify(formData));
+        });
+
+        // Nettoyer après soumission réussie
+        form.addEventListener('submit', function() {
+            setTimeout(() => {
+                localStorage.removeItem('form_' + formId);
+            }, 2000);
+        });
+    });
+
+    // Interception des requêtes fetch pour détecter les erreurs réseau
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+        return originalFetch.apply(this, args).catch(error => {
+            if (!navigator.onLine || error.message.includes('NetworkError') || error.message.includes('Failed to fetch')) {
+                showNetworkError();
+            }
+            throw error;
+        });
+    };
+
+    // Afficher une alerte d'erreur réseau avec bouton réessayer
+    function showNetworkError() {
+        const existingAlert = document.getElementById('network-error-alert');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+
+        const alert = document.createElement('div');
+        alert.id = 'network-error-alert';
+        alert.className = 'alert alert-error';
+        alert.style.cssText = `
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            max-width: 500px;
+            width: 90%;
+        `;
+        alert.innerHTML = `
+            <span class="alert-close">&times;</span>
+            <strong>Erreur de connexion</strong><br>
+            Une erreur réseau s'est produite. Vérifiez votre connexion internet et réessayez.
+            <br><br>
+            <button id="retry-btn" class="btn btn-primary" style="margin-top: 8px;">Réessayer</button>
+        `;
+        document.body.appendChild(alert);
+
+        // Bouton fermer
+        alert.querySelector('.alert-close').addEventListener('click', () => {
+            alert.remove();
+        });
+
+        // Bouton réessayer
+        alert.querySelector('#retry-btn').addEventListener('click', () => {
+            alert.remove();
+            window.location.reload();
+        });
+
+        // Auto-hide après 10 secondes
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.remove();
+            }
+        }, 10000);
+    }
+
+    // Prévention des doublons : token unique par formulaire
+    forms.forEach(form => {
+        if (!form.querySelector('input[name="_form_token"]')) {
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '_form_token';
+            tokenInput.value = Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            form.appendChild(tokenInput);
+        }
+    });
 });

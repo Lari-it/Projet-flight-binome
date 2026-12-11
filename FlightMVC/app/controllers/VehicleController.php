@@ -248,7 +248,7 @@ class VehicleController {
         clear_old_input();
         
         $content = '<h1>Nouveau Véhicule</h1>';
-        $content .= '<form method="POST" action="/vehicles">';
+        $content .= '<form method="POST" action="/vehicles" data-save-form>';
         $content .= csrf_field();
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate')) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand')) . '" required></div><br>';
@@ -371,7 +371,7 @@ class VehicleController {
         clear_old_input();
         
         $content = '<h1>Modifier Véhicule</h1>';
-        $content .= '<form method="POST" action="/vehicles/' . $id . '">';
+        $content .= '<form method="POST" action="/vehicles/' . $id . '" data-save-form>';
         $content .= csrf_field();
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate') ?: $vehicle['plate']) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand') ?: $vehicle['brand']) . '" required></div><br>';

@@ -279,7 +279,7 @@ class RentalController {
         clear_old_input();
         
         $content = '<h1>Nouveau Contrat</h1>';
-        $content .= '<form method="POST" action="/rentals">';
+        $content .= '<form method="POST" action="/rentals" data-save-form data-rental-form>';
         $content .= csrf_field();
         $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         
