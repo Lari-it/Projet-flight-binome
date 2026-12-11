@@ -77,7 +77,7 @@
 |---|---|---|---|
 | Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
 | Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajouté |
-| Renvoi possible du lien | [ ] | … | … |
+| Renvoi possible du lien | [x] | 2026-12-11 | ajouté |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
 | Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
@@ -162,6 +162,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
 | Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
 | Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
+| Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

@@ -218,6 +218,14 @@ Flight::route('POST /reset-password/@token', function($token) {
     (new PasswordResetController())->reset($token);
 });
 
+// Email Verification
+Flight::route('GET /verify-email/@token', function($token) {
+    (new EmailVerificationController())->verify($token);
+});
+Flight::route('POST /resend-verification', function() {
+    (new EmailVerificationController())->resend();
+});
+
 // 404 handler
 Flight::map('notFound', function() {
     http_response_code(404);
