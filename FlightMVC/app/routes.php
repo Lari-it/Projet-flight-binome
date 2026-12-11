@@ -220,6 +220,14 @@ Flight::route('POST /profile/password', function() {
     (new ProfileController())->updatePassword();
 });
 
+// Preferences
+Flight::route('GET /preferences', function() {
+    (new PreferenceController())->index();
+});
+Flight::route('POST /preferences', function() {
+    (new PreferenceController())->update();
+});
+
 // Admin
 Flight::route('GET /admin/users', function() {
     (new AdminController())->users();

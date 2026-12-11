@@ -108,6 +108,15 @@ CREATE TABLE email_change_request (
   used_at TEXT
 );
 
+CREATE TABLE user_preference (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE,
+  language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr','en')),
+  notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX idx_rental_customer ON rental(customer_id);
 CREATE INDEX idx_rental_dates ON rental(start_date, end_date);
 CREATE INDEX idx_line_vehicle ON rental_line(vehicle_id);

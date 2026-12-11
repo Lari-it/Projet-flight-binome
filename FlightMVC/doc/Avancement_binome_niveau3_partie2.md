@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | Terminé | 2026-12-11 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 2026-12-11 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -98,15 +98,15 @@ HAVING available_count < c.stock_threshold OR (c.stock_threshold > 0 AND availab
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | ajoute table user_preference dans schema.sql |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | ajoute fichiers lang/fr.php et lang/en.php |
+| Activation et désactivation des notifications | [x] | 2026-12-11 | ajoute checkbox dans PreferenceController |
+| Préférences enregistrées côté serveur | [x] | 2026-12-11 | ajoute PreferenceController avec update |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | stockees en base dans table user_preference |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Fichiers de langue PHP (app/utils/lang/fr.php et app/utils/lang/en.php) avec tableau associatif. Cette approche est simple, legere et facile a maintenir. La fonction __() dans helpers.php charge automatiquement le fichier selon la langue de l'utilisateur stockee en base.
 
 ---
 
@@ -175,6 +175,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Etape 1.2 | Devin | Restauration et suppression des categories/agences | Verifie le fichier | Ajout des verifications de dependances |
 | Etape 2.1 | Devin | Alerte de stock bas avec seuil | Verifie schema.sql et DashboardModel | Ajout colonne stock_threshold et requete SQL |
 | Etape 2.2 | Devin | Affichage alertes avec icones et liens | Verifie DashboardController | Ajout icones et liens filtres |
+| Etape 3.1 | Devin | Table des preferences et controller | Verifie schema.sql et PreferenceController | Ajout table user_preference et PreferenceController |
+| Etape 3.2 | Devin | Systeme de traduction et integration | Verifie fichiers lang et helpers | Ajout fichiers lang/fr.php, lang/en.php et helpers.php |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -194,6 +196,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 2026-12-11 | 30 min | Etape 1 : Corbeille et restauration complete | Etape 2 : Alertes du tableau de bord | Aucun |
 | 2026-12-11 | 30 min | Etape 2 : Alertes du tableau de bord complete | Etape 3 : Preferences de l'utilisateur | Aucun |
+| 2026-12-11 | 30 min | Etape 3 : Preferences de l'utilisateur complete | Etape 4 : Gestion de la perte de connexion | Aucun |
 
 ---
 
