@@ -334,7 +334,7 @@ class ClientController {
         clear_old_input();
         
         $content = '<h1>Modifier Client</h1>';
-        $content .= '<form method="POST" action="/clients/' . $id . '">';
+        $content .= '<form method="POST" action="/clients/' . $id . '" data-save-form>';
         $content .= csrf_field();
         $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Nom:</label><br><input type="text" name="last_name" value="' . e(old('last_name') ?: $customer['last_name']) . '" required maxlength="80"></div><br>';
