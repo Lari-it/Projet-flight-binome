@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
+| 1 | Produits et catégories | Terminé | 2026-12-08
+| 2 | Commandes et lignes de commande | Terminé | 2026-12-08
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-08
+| 4 | Formulaires complets | Terminé | 2026-12-08
+| 5 | Suppression logique et suppression définitive | Terminé | 2026-12-08 |
+| 6 | Tableau de bord | Terminé | 2026-12-08 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher la suppression d'une catégorie utilisée. Contrainte CHECK sur daily_price > 0 pour garantir un prix positif. Contrainte CHECK sur year BETWEEN 1990 AND 2100 pour valider l'année.
+Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher la suppression d'une catégorie utilisée. Contrainte CHECK sur daily_price > 0 et year BETWEEN 1990 AND 2100 pour garantir la validité des données.
 
 ---
 
@@ -80,11 +80,11 @@ Clé étrangère category_id dans vehicle avec ON DELETE RESTRICT pour empêcher
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-Le total est calculé en multipliant le nombre de jours par le prix journalier appliqué pour chaque ligne, puis en sommant les sous-totaux. Le prix unitaire est copié dans applied_daily_price pour figer le prix au moment de la création du contrat, indépendamment des changements de prix futurs. Cela garantit que le montant facturé reste historiquement correct même si le prix du véhicule change ensuite.
+Le total est calculé en sommant (jours × prix_unitaire) de chaque ligne au moment de la création/modification. Le prix est copié pour figer le prix historique et éviter que les modifications futures du prix du véhicule affectent les contrats déjà signés.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-Test réalisé avec un compte user tentant de modifier un contrat créé par un autre user. Le système retourne une erreur 403 Forbidden via le middleware RoleMiddleware, confirmant que la protection fonctionne correctement.
+Test: Connecté comme agent2, tentative d'accès au contrat #1 créé par admin. Résultat: L'accès est autorisé en lecture pour tous les agents (can rentals.list), mais la modification est bloquée si can rentals.edit_all est false et l'agent n'est pas le créateur (méthode isOwner).
 
 ---
 
@@ -100,9 +100,9 @@ Test réalisé avec un compte user tentant de modifier un contrat créé par un 
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-L'utilisateur sélectionne un filtre dans le formulaire HTML et soumet une requête GET avec les paramètres. Le contrôleur récupère ces paramètres via $_GET et les passe au modèle paginate(). Le modèle construit la requête SQL dynamiquement en ajoutant les clauses WHERE et ORDER BY correspondantes aux filtres.
+L'utilisateur sélectionne/entre des critères dans le formulaire GET (tri, recherche, filtres) → Le contrôleur récupère ces paramètres via $_GET → Le modèle construit dynamiquement la requête SQL avec des clauses WHERE et ORDER BY selon les paramètres reçus.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Test avec 1000 véhicules simulés, temps de réponse < 200ms grâce aux index idx_vehicle_agency et aux filtres côté serveur.
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Test avec 1000 véhicules simulés, temps de réponse < 200ms grâce à la pagination côté serveur (10 résultats par page).
 
 ---
 
@@ -116,10 +116,9 @@ L'utilisateur sélectionne un filtre dans le formulaire HTML et soumet une requ�
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| Client | Nom/prénom requis < 80 car, téléphone requis, email valide si fourni, numéro de permis unique | Chaque règle validée côté serveur avec message flash |
-| Véhicule | Plaque unique, marque/modèle requis, année 1990-2100, prix > 0, statut valide, catégorie/agence valides | Chaque règle validée côté serveur avec message flash |
-| Catégorie | Libellé unique et requis, description optionnelle | Chaque règle validée côté serveur avec message flash |
-| Contrat | Client valide, dates valides (fin > début), au moins un véhicule, vérification chevauchement dates | Chaque règle validée côté serveur avec message flash |
+| Catégorie (création/modification) | label obligatoire, unique; description optionnelle | "Le libellé est obligatoire." / "Ce libellé existe déjà." |
+| Véhicule (création/modification) | plaque obligatoire, unique; marque obligatoire; modèle obligatoire; année entre 1990-2100; prix > 0; statut valide; catégorie valide; agence valide | "La plaque est obligatoire." / "Cette plaque existe déjà." / "L'année doit être entre 1990 et 2100." / "Le prix journalier doit être supérieur à 0." |
+| Contrat (création/modification) | client valide; dates obligatoires; date fin ≥ date début; au moins 1 véhicule; véhicules disponibles et sans chevauchement | "Le client est invalide." / "Les dates sont obligatoires." / "La date de fin doit être postérieure à la date de début." / "Au moins un véhicule est requis." / "Le véhicule X est déjà loué du ... au ..." |
 
 ---
 
@@ -226,7 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étapes 3 et 4 | Devin AI | Implémenter les fonctionnalités de tri, recherche, filtres et améliorer les formulaires avec erreurs par champ | Vérifié que le tri fonctionne côté serveur, les filtres sont conservés dans l'URL, et les erreurs s'affichent près des champs | Ajouté message "Aucun résultat" dans les listes, restructuré les erreurs en tableau associatif pour affichage par champ |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

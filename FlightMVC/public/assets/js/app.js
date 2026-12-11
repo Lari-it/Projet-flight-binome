@@ -1,6 +1,6 @@
 /**
  * Car Rental - Main JavaScript
- * Tour 5 - Design System
+ * Minimalist Design
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -24,18 +24,32 @@ document.addEventListener('DOMContentLoaded', function() {
     alertCloses.forEach(btn => {
         btn.addEventListener('click', function() {
             const alert = this.closest('.alert');
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 300);
+            alert.remove();
+        });
+        
+        btn.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
         });
     });
 
     // Menu mobile toggle
     const menuToggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('nav');
+    const nav = document.querySelector('.nav-bar');
     
     if (menuToggle && nav) {
         menuToggle.addEventListener('click', function() {
-            nav.classList.toggle('mobile-open');
+            const isOpen = nav.classList.toggle('mobile-open');
+            this.setAttribute('aria-expanded', isOpen);
+        });
+        
+        menuToggle.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
         });
     }
 
@@ -43,10 +57,24 @@ document.addEventListener('DOMContentLoaded', function() {
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', function() {
-            if (window.innerWidth < 768) {
+            if (window.innerWidth < 768 && nav) {
                 nav.classList.remove('mobile-open');
+                if (menuToggle) {
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
             }
         });
+    });
+    
+    // Close menu on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && nav && nav.classList.contains('mobile-open')) {
+            nav.classList.remove('mobile-open');
+            if (menuToggle) {
+                menuToggle.setAttribute('aria-expanded', 'false');
+                menuToggle.focus();
+            }
+        }
     });
 
     // Confirmation de suppression
@@ -152,8 +180,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const flashMessages = document.querySelectorAll('.alert');
     flashMessages.forEach(msg => {
         setTimeout(() => {
-            msg.style.opacity = '0';
-            setTimeout(() => msg.remove(), 300);
+            msg.remove();
         }, 5000);
     });
 });

@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class CategoryController {
     private Category $categoryModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->categoryModel = new Category();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -64,17 +66,17 @@ class CategoryController {
 
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
-            
+
             $errors = [];
-            
+
             if (empty($label)) {
-                $errors[] = 'Le libellé est obligatoire.';
+                $errors['label'] = 'Le libellé est obligatoire.';
             }
-            
+
             if ($this->categoryModel->findByLabel($label) !== null) {
-                $errors[] = 'Ce libellé existe déjà.';
+                $errors['label'] = 'Ce libellé existe déjà.';
             }
-            
+
             if (empty($errors)) {
                 try {
                     $this->categoryModel->create($label, $description);
@@ -82,18 +84,19 @@ class CategoryController {
                     redirect('/categories');
                 } catch (Exception $e) {
                     log_error('Category creation error: ' . $e->getMessage());
-                    $errors[] = 'Une erreur est survenue.';
+                    $errors['general'] = 'Une erreur est survenue.';
                 }
             }
-            
+
             if (!empty($errors)) {
-                set_old_input(['label' => $label, 'description' => $description]);
-                flash('error', implode('<br>', $errors));
+                set_old_input(['label' => $label, 'description' => $description, 'errors' => $errors]);
+                flash('error', 'Veuillez corriger les erreurs ci-dessous.');
             }
         }
         
         clear_old_input();
-        
+
+        $errors = old('errors', []);
         $content = '<h1>Nouvelle Catégorie</h1>';
         $content .= '<form method="POST" action="/categories">';
         $content .= csrf_field();
@@ -135,17 +138,17 @@ class CategoryController {
 
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
-            
+
             $errors = [];
-            
+
             if (empty($label)) {
-                $errors[] = 'Le libellé est obligatoire.';
+                $errors['label'] = 'Le libellé est obligatoire.';
             }
-            
+
             if ($this->categoryModel->findByLabelExcludingId($label, $id) !== null) {
-                $errors[] = 'Ce libellé existe déjà.';
+                $errors['label'] = 'Ce libellé existe déjà.';
             }
-            
+
             if (empty($errors)) {
                 try {
                     $this->categoryModel->update($id, $label, $description);
@@ -153,18 +156,19 @@ class CategoryController {
                     redirect('/categories');
                 } catch (Exception $e) {
                     log_error('Category update error: ' . $e->getMessage());
-                    $errors[] = 'Une erreur est survenue.';
+                    $errors['general'] = 'Une erreur est survenue.';
                 }
             }
-            
+
             if (!empty($errors)) {
-                set_old_input(['label' => $label, 'description' => $description]);
-                flash('error', implode('<br>', $errors));
+                set_old_input(['label' => $label, 'description' => $description, 'errors' => $errors]);
+                flash('error', 'Veuillez corriger les erreurs ci-dessous.');
             }
         }
         
         clear_old_input();
-        
+
+        $errors = old('errors', []);
         $content = '<h1>Modifier Catégorie</h1>';
         $content .= '<form method="POST" action="/categories/' . $id . '">';
         $content .= csrf_field();
@@ -239,6 +243,7 @@ class CategoryController {
         
         try {
             $this->categoryModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'category', $id, true);
             flash('success', 'Catégorie supprimée avec succès.');
         } catch (Exception $e) {
             log_error('Category deletion error: ' . $e->getMessage());

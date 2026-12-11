@@ -5,11 +5,13 @@ class VehicleController {
     private Vehicle $vehicleModel;
     private Category $categoryModel;
     private Agency $agencyModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->vehicleModel = new Vehicle();
         $this->categoryModel = new Category();
         $this->agencyModel = new Agency();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -62,38 +64,37 @@ class VehicleController {
         }
         
         // Table
+        $content .= '<table border="1" cellpadding="5">';
+        $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
+        $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
+        $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
+        $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
+        $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
+        
         if (empty($result['items'])) {
-            $content .= '<p>Aucun véhicule ne correspond aux critères de recherche.</p>';
+            $content .= '<p>Aucun véhicule ne correspond à votre recherche.</p>';
         } else {
-            $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
-            $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
-            $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
-            $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
-            $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
-
             foreach ($result['items'] as $vehicle) {
-            $content .= '<tr>';
-            $content .= '<td>' . e($vehicle['plate']) . '</td>';
-            $content .= '<td>' . e($vehicle['brand']) . '</td>';
-            $content .= '<td>' . e($vehicle['model']) . '</td>';
-            $content .= '<td>' . $vehicle['year'] . '</td>';
-            $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
-            $content .= '<td>' . e($vehicle['status']) . '</td>';
-            $content .= '<td>' . e($vehicle['category_label']) . '</td>';
-            $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
-            $content .= '<td>';
-            $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
-            if (can('vehicles.edit')) {
-                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
-            }
-            if (can('vehicles.delete')) {
-                $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
-            }
+                $content .= '<tr>';
+                $content .= '<td>' . e($vehicle['plate']) . '</td>';
+                $content .= '<td>' . e($vehicle['brand']) . '</td>';
+                $content .= '<td>' . e($vehicle['model']) . '</td>';
+                $content .= '<td>' . $vehicle['year'] . '</td>';
+                $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
+                $content .= '<td>' . e($vehicle['status']) . '</td>';
+                $content .= '<td>' . e($vehicle['category_label']) . '</td>';
+                $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
+                $content .= '<td>';
+                $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
+                if (can('vehicles.edit')) {
+                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
+                }
+                if (can('vehicles.delete')) {
+                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
+                }
                 $content .= '</td>';
                 $content .= '</tr>';
             }
-
             $content .= '</table>';
         }
         
@@ -479,6 +480,7 @@ class VehicleController {
         
         try {
             $this->vehicleModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'vehicle', $id, true);
             flash('success', 'Véhicule supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Vehicle deletion error: ' . $e->getMessage());

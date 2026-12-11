@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class AdminController {
     private User $userModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->userModel = new User();
+        $this->auditLog = new AuditLog();
     }
     
     public function users(): void {
@@ -104,7 +106,9 @@ class AdminController {
         }
         
         try {
+            $oldRole = $user['role'];
             $this->userModel->updateRole($id, $newRole);
+            $this->auditLog->logRoleChange($id, $oldRole, $newRole, $currentUser['id']);
             flash('success', 'Rôle mis à jour avec succès.');
         } catch (Exception $e) {
             log_error('Role update error: ' . $e->getMessage());

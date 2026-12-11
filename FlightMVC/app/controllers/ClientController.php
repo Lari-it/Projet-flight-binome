@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class ClientController {
     private Customer $customerModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->customerModel = new Customer();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -371,6 +373,7 @@ class ClientController {
         
         try {
             $this->customerModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'customer', $id, true);
             flash('success', 'Client supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Customer deletion error: ' . $e->getMessage());
