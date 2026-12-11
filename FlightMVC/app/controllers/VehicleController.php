@@ -111,19 +111,8 @@ class VehicleController {
             $content .= '</table>';
             
             // Pagination
-            if ($result['pages'] > 1) {
-                $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-                $content .= '<p>';
-                for ($i = 1; $i <= $result['pages']; $i++) {
-                    $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]));
-                    if ($i === $page) {
-                        $content .= $i . ' ';
-                    } else {
-                        $content .= '<a href="/vehicles?' . $params . '">' . $i . '</a> ';
-                    }
-                }
-                $content .= '</p>';
-            }
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/vehicles', $params);
         }
         
         require __DIR__ . '/../views/layout.php';

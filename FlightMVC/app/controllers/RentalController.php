@@ -96,21 +96,10 @@ class RentalController {
             }
             
             $content .= '</table>';
-            
+
             // Pagination
-            if ($result['pages'] > 1) {
-                $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-                $content .= '<p>';
-                for ($i = 1; $i <= $result['pages']; $i++) {
-                    $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'status' => $status, 'agency_id' => $agencyId, 'from' => $from, 'to' => $to]));
-                    if ($i === $page) {
-                        $content .= $i . ' ';
-                    } else {
-                        $content .= '<a href="/rentals?' . $params . '">' . $i . '</a> ';
-                    }
-                }
-                $content .= '</p>';
-            }
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'status' => $status, 'agency_id' => $agencyId, 'from' => $from, 'to' => $to]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/rentals', $params);
         }
         
         require __DIR__ . '/../views/layout.php';

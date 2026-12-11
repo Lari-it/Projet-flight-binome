@@ -134,17 +134,8 @@ class AuditController {
         // Pagination
         if ($total > $perPage) {
             $pages = (int) ceil($total / $perPage);
-            $content .= '<p>Page ' . $page . ' sur ' . $pages . ' - Total: ' . $total . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $pages; $i++) {
-                $params = http_build_query(array_filter(['page' => $i, 'user_id' => $userId, 'action' => $action, 'table' => $table, 'from' => $from, 'to' => $to]));
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/admin/audit?' . $params . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
+            $params = array_filter(['user_id' => $userId, 'action' => $action, 'table' => $table, 'from' => $from, 'to' => $to]);
+            $content .= render_pagination($page, $pages, $total, '/admin/audit', $params);
         }
         
         $content .= '<p><a href="/">Retour</a></p>';

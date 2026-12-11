@@ -80,19 +80,8 @@ class ClientController {
             $content .= '</table>';
             
             // Pagination
-            if ($result['pages'] > 1) {
-                $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-                $content .= '<p>';
-                for ($i = 1; $i <= $result['pages']; $i++) {
-                    $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q]));
-                    if ($i === $page) {
-                        $content .= $i . ' ';
-                    } else {
-                        $content .= '<a href="/clients?' . $params . '">' . $i . '</a> ';
-                    }
-                }
-                $content .= '</p>';
-            }
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/clients', $params);
         }
         
         require __DIR__ . '/../views/layout.php';

@@ -315,3 +315,85 @@ function clean_expired_form_tokens(): void {
         }
     }
 }
+
+/**
+ * Generate pagination HTML with modern circular button style
+ */
+function render_pagination(int $currentPage, int $totalPages, int $totalItems, string $baseUrl, array $params = []): string {
+    if ($totalPages <= 1) {
+        return '';
+    }
+
+    $html = '<div class="pagination">';
+
+    // Left side: info + page links
+    $html .= '<div class="pagination-left">';
+    $html .= '<span class="pagination-info">Page ' . $currentPage . ' sur ' . $totalPages . ' - Total: ' . $totalItems . '</span>';
+    $html .= '<div class="pagination-links">';
+
+    // Previous button
+    $prevDisabled = $currentPage <= 1 ? 'disabled' : '';
+    $prevParams = array_merge($params, ['page' => $currentPage - 1]);
+    $prevUrl = $baseUrl . '?' . http_build_query($prevParams);
+    $html .= '<a href="' . e($prevUrl) . '" class="pagination-btn" ' . $prevDisabled . '>&lt;</a>';
+
+    // Page numbers with ellipsis
+    $delta = 2;
+    $range = [];
+    $rangeWithDots = [];
+    $lastPage = $totalPages;
+
+    for ($i = 1; $i <= $lastPage; $i++) {
+        if ($i === 1 || $i === $lastPage || ($i >= $currentPage - $delta && $i <= $currentPage + $delta)) {
+            $range[] = $i;
+        }
+    }
+
+    $l = null;
+    foreach ($range as $i) {
+        if ($l !== null) {
+            if ($i - $l > 1) {
+                $rangeWithDots[] = '...';
+            }
+        }
+        $rangeWithDots[] = $i;
+        $l = $i;
+    }
+
+    foreach ($rangeWithDots as $page) {
+        if ($page === '...') {
+            $html .= '<span class="pagination-ellipsis">...</span>';
+        } else {
+            $pageParams = array_merge($params, ['page' => $page]);
+            $pageUrl = $baseUrl . '?' . http_build_query($pageParams);
+            $activeClass = $page === $currentPage ? 'active' : '';
+            $html .= '<a href="' . e($pageUrl) . '" class="pagination-page ' . $activeClass . '">' . $page . '</a>';
+        }
+    }
+
+    // Next button
+    $nextDisabled = $currentPage >= $totalPages ? 'disabled' : '';
+    $nextParams = array_merge($params, ['page' => $currentPage + 1]);
+    $nextUrl = $baseUrl . '?' . http_build_query($nextParams);
+    $html .= '<a href="' . e($nextUrl) . '" class="pagination-btn" ' . $nextDisabled . '>&gt;</a>';
+
+    $html .= '</div>';
+    $html .= '</div>';
+
+    // Right side: Go to page
+    $html .= '<div class="pagination-right">';
+    $html .= '<div class="pagination-go">';
+    $html .= '<label for="goto-page">Aller à la page:</label>';
+    $html .= '<select id="goto-page" onchange="window.location.href=\'' . $baseUrl . '?page=\' + this.value + \'&' . http_build_query($params) . '\'">';
+    for ($i = 1; $i <= $totalPages; $i++) {
+        $selected = $i === $currentPage ? ' selected' : '';
+        $html .= '<option value="' . $i . '"' . $selected . '>' . $i . '</option>';
+    }
+    $html .= '</select>';
+    $html .= '</div>';
+    $html .= '</div>';
+
+    $html .= '</div>';
+
+    return $html;
+}
