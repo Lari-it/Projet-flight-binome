@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ajoute categories et agences dans TrashController |
-| Restauration d'un élément | [x] | 2026-12-11 | ajoute category et agency dans restore |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ajoute category et agency dans purge |
-| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-11 | deja present dans TrashController |
-| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | verification vehicules lies pour category et agency |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ETU 2 (4220) |
+| Restauration d'un élément | [x] | 2026-12-11 | ETU 2 (4220) |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU 2 (4220) |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-11 | ETU 2 (4220) |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | ETU 2 (4220) |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -69,11 +69,11 @@ Non, la corbeille ne doit pas etre videe automatiquement. L'administrateur doit 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | ajoute colonne stock_threshold dans category |
-| Alerte de commandes en retard | [x] | 2026-12-11 | deja present dans DashboardModel |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | ajoute icônes ⚠️ et 📦 dans DashboardController |
-| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | ajoute liens vers rentals et vehicles filtres |
-| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | requete SQL dans DashboardModel |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | ETU 2 (4220) |
+| Alerte de commandes en retard | [x] | 2026-12-11 | ETU 2 (4220) |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | ETU 2 (4220) |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | ETU 2 (4220) |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | ETU 2 (4220) |
 
 **Définitions retenues :**
 
@@ -98,11 +98,11 @@ HAVING available_count < c.stock_threshold OR (c.stock_threshold > 0 AND availab
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | ajoute table user_preference dans schema.sql |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | ajoute fichiers lang/fr.php et lang/en.php |
-| Activation et désactivation des notifications | [x] | 2026-12-11 | ajoute checkbox dans PreferenceController |
-| Préférences enregistrées côté serveur | [x] | 2026-12-11 | ajoute PreferenceController avec update |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | stockees en base dans table user_preference |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | ETU 2 (4220) |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | ETU 2 (4220) |
+| Activation et désactivation des notifications | [x] | 2026-12-11 | ETU 2 (4220) |
+| Préférences enregistrées côté serveur | [x] | 2026-12-11 | ETU 2 (4220) |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | ETU 2 (4220) |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
