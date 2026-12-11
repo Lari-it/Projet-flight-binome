@@ -163,6 +163,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
 | Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
 | Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
+| Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

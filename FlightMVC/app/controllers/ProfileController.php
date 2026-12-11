@@ -75,8 +75,25 @@ class ProfileController {
         }
         
         $user = current_user();
-        
+        $isEmailVerified = $this->userModel->isEmailVerified($user['id']);
+
         $content = '<h1>Mon Profil</h1>';
+
+        // Email verification status
+        if ($isEmailVerified) {
+            $content .= '<div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 20px;">';
+            $content .= '✓ Votre adresse email est vérifiée.';
+            $content .= '</div>';
+        } else {
+            $content .= '<div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 5px; margin-bottom: 20px;">';
+            $content .= '⚠ Votre adresse email n\'est pas encore vérifiée. ';
+            $content .= '<form method="POST" action="/resend-verification" style="display: inline;">';
+            $content .= csrf_field();
+            $content .= '<button type="submit" style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Renvoyer le lien</button>';
+            $content .= '</form>';
+            $content .= '</div>';
+        }
+
         $content .= '<form method="POST" action="/profile">';
         $content .= csrf_field();
         $content .= '<div><label>Nom:</label><br><input type="text" name="name" value="' . e($user['name']) . '" required></div><br>';
