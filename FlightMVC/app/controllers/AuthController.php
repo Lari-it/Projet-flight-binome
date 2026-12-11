@@ -3,9 +3,25 @@ declare(strict_types=1);
 
 class AuthController {
     private User $userModel;
-    
+    private PDO $db;
+
     public function __construct() {
         $this->userModel = new User();
+        $this->db = Flight::get('db');
+    }
+
+    private function createEmailVerificationToken(int $userId, string $email): void {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
+        $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
+
+        $stmt = $this->db->prepare('INSERT INTO email_verification (user_id, token_hash, expires_at) VALUES (?, ?, ?)');
+        $stmt->execute([$userId, $tokenHash, $expiresAt]);
+
+        // Log the verification link (in dev mode, no SMTP configured)
+        $verifyLink = 'http://' . $_SERVER['HTTP_HOST'] . '/verify-email/' . $token;
+        $logMessage = "Email verification link for $email: $verifyLink\n";
+        file_put_contents(__DIR__ . '/../log/mail.log', $logMessage, FILE_APPEND);
     }
     
     public function register(): void {
@@ -46,8 +62,9 @@ class AuthController {
             
             if (empty($errors)) {
                 try {
-                    $this->userModel->create($name, $email, $password);
-                    flash('success', 'Compte créé avec succès. Vous pouvez maintenant vous connecter.');
+                    $userId = $this->userModel->create($name, $email, $password);
+                    $this->createEmailVerificationToken($userId, $email);
+                    flash('success', 'Compte créé avec succès. Un lien de vérification a été envoyé à votre adresse email.');
                     redirect('/login');
                 } catch (Exception $e) {
                     log_error('Registration error: ' . $e->getMessage());

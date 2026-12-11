@@ -76,7 +76,7 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajouté |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
@@ -161,6 +161,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 1.2 | Devin | Ajout du rate limiting pour les demandes de réinitialisation | Vérifié la table password_reset et adapté la logique sans created_at | Ajout de checkRateLimit() avec limite de 3 demandes/heure par email |
 | Étape 2.1 | Devin | Ajout du champ email_verified_at dans la table user | Vérifié la structure de la table user dans schema.sql | Ajout du champ email_verified_at TEXT nullable dans la table user |
 | Étape 2.2 | Devin | Ajout des méthodes de vérification d'email dans le modèle User | Vérifié les méthodes existantes et ajouté les nouvelles méthodes | Ajout de markEmailAsVerified(), isEmailVerified(), findByVerificationToken(), updateEmail() et table email_verification |
+| Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
