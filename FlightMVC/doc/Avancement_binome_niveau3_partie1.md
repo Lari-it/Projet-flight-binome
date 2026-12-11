@@ -78,13 +78,13 @@
 | Champ de suivi de la vérification ( `email_verified_at`) | [x] | 2026-12-11 | ajouté à schema.sql |
 | Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ajouté |
 | Renvoi possible du lien | [x] | 2026-12-11 | ajouté |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ajouté |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
 | Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+L'utilisateur peut se connecter même si l'email n'est pas vérifié, mais est redirigé vers le profil avec un message d'avertissement. Toutes les fonctionnalités principales (clients, catégories, agences, véhicules, locations, dashboard) sont bloquées par le middleware EmailVerifiedMiddleware. Seul le profil reste accessible pour permettre le renvoi du lien de vérification. Cette approche évite de bloquer complètement l'accès tout en encourageant la vérification.
 
 ---
 
@@ -164,6 +164,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape 2.3 | Devin | Génération et envoi du lien de vérification à l'inscription | Vérifié le AuthController et ajouté la méthode createEmailVerificationToken() | Ajout de la génération de jeton et envoi via log lors de l'inscription |
 | Étape 2.4 | Devin | Création du controller et routes pour la vérification d'email | Créé EmailVerificationController avec verify() et resend(), ajouté les routes | Ajout de /verify-email/@token et /resend-verification avec rate limiting pour le renvoi |
 | Étape 2.5 | Devin | Ajout du bouton de renvoi dans la page de profil | Modifié ProfileController pour afficher le statut de vérification et le bouton de renvoi | Affichage du statut de vérification avec bouton pour renvoyer si non vérifié |
+| Étape 2.6 | Devin | Ajout du middleware EmailVerifiedMiddleware et vérification lors de la connexion | Créé EmailVerifiedMiddleware et ajouté aux routes principales, modifié AuthController pour vérifier l'email | Bloque l'accès aux fonctionnalités principales si email non vérifié, redirige vers profil |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

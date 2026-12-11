@@ -122,12 +122,17 @@ class AuthController {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             unset($_SESSION[$rateLimitKey]);
-            
-            $intendedUrl = $_SESSION['_intended_url'] ?? '/';
-            unset($_SESSION['_intended_url']);
-            
-            flash('success', 'Connexion réussie.');
-            redirect($intendedUrl);
+
+            // Check if email is verified
+            if ($this->userModel->isEmailVerified($user['id'])) {
+                $intendedUrl = $_SESSION['_intended_url'] ?? '/';
+                unset($_SESSION['_intended_url']);
+                flash('success', 'Connexion réussie.');
+                redirect($intendedUrl);
+            } else {
+                flash('warning', 'Connexion réussie. Veuillez vérifier votre adresse email pour accéder à toutes les fonctionnalités.');
+                redirect('/profile');
+            }
         }
         
         require __DIR__ . '/../views/auth/login.php';
