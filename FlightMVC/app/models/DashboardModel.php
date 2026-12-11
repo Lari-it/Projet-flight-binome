@@ -51,6 +51,18 @@ class DashboardModel {
         $stmt = $this->db->prepare('SELECT r.*, c.last_name, c.first_name FROM rental r JOIN customer c ON r.customer_id = c.id WHERE r.status = \'ongoing\' AND r.end_date < ? AND r.deleted_at IS NULL ORDER BY r.end_date ASC');
         $stmt->execute([$today]);
         $lateRentals = $stmt->fetchAll();
+
+        // Low stock vehicles (categories with less available vehicles than threshold)
+        $stmt = $this->db->query('
+            SELECT c.id as category_id, c.label as category_label, c.stock_threshold,
+                   COUNT(v.id) as available_count
+            FROM category c
+            LEFT JOIN vehicle v ON v.category_id = c.id AND v.status = \'available\' AND v.deleted_at IS NULL
+            WHERE c.deleted_at IS NULL
+            GROUP BY c.id
+            HAVING available_count < c.stock_threshold OR (c.stock_threshold > 0 AND available_count = 0)
+        ');
+        $lowStockCategories = $stmt->fetchAll();
         
         // Monthly revenue series (last 6 months)
         $monthlySeries = [];
@@ -71,6 +83,7 @@ class DashboardModel {
             'monthly_revenue' => $monthlyRevenue,
             'occupation_rate' => $occupationRate,
             'late_rentals' => $lateRentals,
+            'low_stock_categories' => $lowStockCategories,
             'monthly_series' => $monthlySeries,
             'calculated_at' => date('Y-m-d H:i:s'),
             'filter' => [

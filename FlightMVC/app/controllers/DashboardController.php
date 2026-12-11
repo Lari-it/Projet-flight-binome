@@ -53,9 +53,14 @@ class DashboardController {
         $content .= '<tr><td><strong>Chiffre d\'affaires du mois:</strong></td><td>' . format_money($kpi['monthly_revenue']) . '</td></tr>';
         $content .= '</table>';
         
-        // Late rentals
+        // Alerts section
+        $content .= '<h2>Alertes</h2>';
+
+        // Late rentals alert
         if (!empty($kpi['late_rentals'])) {
-            $content .= '<h2 style="color: red;">Contrats en retard (' . count($kpi['late_rentals']) . ')</h2>';
+            $content .= '<div style="border: 2px solid #ff6b6b; padding: 10px; margin-bottom: 10px; background-color: #fff5f5;">';
+            $content .= '<h3>⚠️ Contrats en retard (' . count($kpi['late_rentals']) . ')</h3>';
+            $content .= '<p>Des contrats n\'ont pas ete retournes a temps.</p>';
             $content .= '<table border="1" cellpadding="5">';
             $content .= '<tr><th>N°</th><th>Client</th><th>Date de fin</th></tr>';
             foreach ($kpi['late_rentals'] as $rental) {
@@ -66,6 +71,31 @@ class DashboardController {
                 $content .= '</tr>';
             }
             $content .= '</table>';
+            $content .= '<p><a href="/rentals?status=ongoing">Voir tous les contrats en cours</a></p>';
+            $content .= '</div>';
+        }
+
+        // Low stock alert
+        if (!empty($kpi['low_stock_categories'])) {
+            $content .= '<div style="border: 2px solid #ffa500; padding: 10px; margin-bottom: 10px; background-color: #fff8e6;">';
+            $content .= '<h3>📦 Stock bas (' . count($kpi['low_stock_categories']) . ' categories)</h3>';
+            $content .= '<p>Certaines categories ont moins de vehicules disponibles que le seuil defini.</p>';
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Categorie</th><th>Disponibles</th><th>Seuil</th></tr>';
+            foreach ($kpi['low_stock_categories'] as $cat) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($cat['category_label']) . '</td>';
+                $content .= '<td>' . $cat['available_count'] . '</td>';
+                $content .= '<td>' . $cat['stock_threshold'] . '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+            $content .= '<p><a href="/vehicles?status=available">Voir tous les vehicules disponibles</a></p>';
+            $content .= '</div>';
+        }
+
+        if (empty($kpi['late_rentals']) && empty($kpi['low_stock_categories'])) {
+            $content .= '<p>✅ Aucune alerte.</p>';
         }
         
         // Monthly series

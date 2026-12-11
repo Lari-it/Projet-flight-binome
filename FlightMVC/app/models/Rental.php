@@ -158,6 +158,9 @@ class Rental {
             $stmt = $this->db->prepare('INSERT INTO rental (customer_id, user_id, start_date, end_date, status, total) VALUES (?, ?, ?, ?, ?, ?)');
             $stmt->execute([$customerId, $userId, $startDate, $endDate, 'ongoing', $total]);
             $rentalId = (int) $this->db->lastInsertId();
+
+            // Record initial status
+            $this->recordStatusChange($rentalId, null, 'ongoing', $userId);
             
             // Insert lines
             $lineStmt = $this->db->prepare('INSERT INTO rental_line (rental_id, vehicle_id, days, applied_daily_price) VALUES (?, ?, ?, ?)');
@@ -207,13 +210,64 @@ class Rental {
         }
     }
     
-    public function updateStatus(int $id, string $status): bool {
+    public function updateStatus(int $id, string $status, int $userId): bool {
         if (!in_array($status, ['ongoing', 'finished', 'cancelled'], true)) {
             return false;
         }
-        
+
+        // Get current status
+        $stmt = $this->db->prepare('SELECT status FROM rental WHERE id = ? AND deleted_at IS NULL');
+        $stmt->execute([$id]);
+        $rental = $stmt->fetch();
+
+        if ($rental === null) {
+            return false;
+        }
+
+        $oldStatus = $rental['status'];
+
+        // Check if transition is allowed
+        if (!$this->isTransitionAllowed($oldStatus, $status)) {
+            return false;
+        }
+
+        // Update status
         $stmt = $this->db->prepare('UPDATE rental SET status = ? WHERE id = ? AND deleted_at IS NULL');
-        return $stmt->execute([$status, $id]);
+        $result = $stmt->execute([$status, $id]);
+
+        // Record history if update succeeded and status changed
+        if ($result && $oldStatus !== $status) {
+            $this->recordStatusChange($id, $oldStatus, $status, $userId);
+        }
+
+        return $result;
+    }
+
+    private function isTransitionAllowed(string $fromStatus, string $toStatus): bool {
+        $allowedTransitions = [
+            'ongoing' => ['finished', 'cancelled'],
+            'finished' => [],
+            'cancelled' => []
+        ];
+
+        return isset($allowedTransitions[$fromStatus]) && in_array($toStatus, $allowedTransitions[$fromStatus], true);
+    }
+
+    private function recordStatusChange(int $rentalId, ?string $oldStatus, string $newStatus, int $userId): void {
+        $stmt = $this->db->prepare('INSERT INTO rental_status_history (rental_id, old_status, new_status, user_id) VALUES (?, ?, ?, ?)');
+        $stmt->execute([$rentalId, $oldStatus, $newStatus, $userId]);
+    }
+
+    public function getStatusHistory(int $rentalId): array {
+        $stmt = $this->db->prepare('
+            SELECT rsh.*, u.name as user_name
+            FROM rental_status_history rsh
+            JOIN user u ON rsh.user_id = u.id
+            WHERE rsh.rental_id = ?
+            ORDER BY rsh.changed_at DESC
+        ');
+        $stmt->execute([$rentalId]);
+        return $stmt->fetchAll();
     }
     
     public function delete(int $id): bool {

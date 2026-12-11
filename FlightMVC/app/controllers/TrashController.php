@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class TrashController {
     private PDO $db;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->db = Flight::get('db');
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -28,6 +30,14 @@ class TrashController {
         // Get deleted rentals
         $stmt = $this->db->query('SELECT r.*, c.last_name, c.first_name FROM rental r JOIN customer c ON r.customer_id = c.id WHERE r.deleted_at IS NOT NULL ORDER BY r.deleted_at DESC');
         $rentals = $stmt->fetchAll();
+
+        // Get deleted categories
+        $stmt = $this->db->query('SELECT * FROM category WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC');
+        $categories = $stmt->fetchAll();
+
+        // Get deleted agencies
+        $stmt = $this->db->query('SELECT * FROM agency WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC');
+        $agencies = $stmt->fetchAll();
         
         $content = '<h1>Corbeille</h1>';
         
@@ -75,10 +85,10 @@ class TrashController {
         
         $content .= '<h2>Contrats (' . count($rentals) . ')</h2>';
         if (empty($rentals)) {
-            $content .= '<p>Aucun contrat supprimé.</p>';
+            $content .= '<p>Aucun contrat supprime.</p>';
         } else {
             $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Supprimé le</th><th>Actions</th></tr>';
+            $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Supprime le</th><th>Actions</th></tr>';
             foreach ($rentals as $rental) {
                 $content .= '<tr>';
                 $content .= '<td>' . $rental['id'] . '</td>';
@@ -87,7 +97,48 @@ class TrashController {
                 $content .= '<td>' . format_date($rental['deleted_at']) . '</td>';
                 $content .= '<td>';
                 $content .= '<a href="/trash/rental/' . $rental['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/rental/' . $rental['id'] . '/purge">Supprimer définitivement</a>';
+                $content .= '<a href="/trash/rental/' . $rental['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+        }
+
+        $content .= '<h2>Categories (' . count($categories) . ')</h2>';
+        if (empty($categories)) {
+            $content .= '<p>Aucune categorie supprimee.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Label</th><th>Description</th><th>Supprime le</th><th>Actions</th></tr>';
+            foreach ($categories as $category) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($category['label']) . '</td>';
+                $content .= '<td>' . e($category['description'] ?? '') . '</td>';
+                $content .= '<td>' . format_date($category['deleted_at']) . '</td>';
+                $content .= '<td>';
+                $content .= '<a href="/trash/category/' . $category['id'] . '/restore">Restaurer</a> ';
+                $content .= '<a href="/trash/category/' . $category['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+        }
+
+        $content .= '<h2>Agences (' . count($agencies) . ')</h2>';
+        if (empty($agencies)) {
+            $content .= '<p>Aucune agence supprimee.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Nom</th><th>Ville</th><th>Adresse</th><th>Supprime le</th><th>Actions</th></tr>';
+            foreach ($agencies as $agency) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($agency['name']) . '</td>';
+                $content .= '<td>' . e($agency['city']) . '</td>';
+                $content .= '<td>' . e($agency['address'] ?? '') . '</td>';
+                $content .= '<td>' . format_date($agency['deleted_at']) . '</td>';
+                $content .= '<td>';
+                $content .= '<a href="/trash/agency/' . $agency['id'] . '/restore">Restaurer</a> ';
+                $content .= '<a href="/trash/agency/' . $agency['id'] . '/purge">Supprimer definitivement</a>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -110,7 +161,7 @@ class TrashController {
         
         CsrfMiddleware::check();
         
-        $allowedTables = ['customer', 'vehicle', 'rental'];
+        $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
             http_response_code(404);
             require __DIR__ . '/../views/errors/404.php';
@@ -138,11 +189,34 @@ class TrashController {
                 return;
             }
         }
+
+        // For categories, check if vehicles exist
+        if ($table === 'category') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de restaurer cette categorie car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
+
+        // For agencies, check if vehicles exist
+        if ($table === 'agency') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de restaurer cette agence car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
         
         // Restore
         $stmt = $this->db->prepare("UPDATE $table SET deleted_at = NULL WHERE id = ?");
         $stmt->execute([$id]);
-        
+        $this->auditLog->log(current_user()['id'], 'restore', $table, $id, null);
+
         flash('success', 'Élément restauré avec succès.');
         redirect('/trash');
     }
@@ -158,7 +232,7 @@ class TrashController {
         
         CsrfMiddleware::check();
         
-        $allowedTables = ['customer', 'vehicle', 'rental'];
+        $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
             http_response_code(404);
             require __DIR__ . '/../views/errors/404.php';
@@ -181,11 +255,34 @@ class TrashController {
             $stmt = $this->db->prepare('DELETE FROM rental_line WHERE rental_id = ?');
             $stmt->execute([$id]);
         }
+
+        // For categories, check if vehicles exist
+        if ($table === 'category') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de supprimer definitivement cette categorie car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
+
+        // For agencies, check if vehicles exist
+        if ($table === 'agency') {
+            $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
+            $stmt->execute([$id]);
+            if ($stmt->fetch() !== null) {
+                flash('error', 'Impossible de supprimer definitivement cette agence car des vehicules y sont lies.');
+                redirect('/trash');
+                return;
+            }
+        }
         
         // Permanent delete
         $stmt = $this->db->prepare("DELETE FROM $table WHERE id = ?");
         $stmt->execute([$id]);
-        
+        $this->auditLog->logDelete(current_user()['id'], $table, $id, false);
+
         flash('success', 'Élément supprimé définitivement.');
         redirect('/trash');
     }

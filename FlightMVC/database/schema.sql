@@ -7,6 +7,7 @@ CREATE TABLE user (
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','manager','admin')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  email_verified_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -25,6 +26,7 @@ CREATE TABLE category (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   label TEXT NOT NULL UNIQUE,
   description TEXT,
+  stock_threshold INTEGER DEFAULT 3 CHECK (stock_threshold >= 0),
   deleted_at TEXT
 );
 
@@ -87,6 +89,24 @@ CREATE TABLE password_reset (
   token_hash TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   used_at TEXT
+);
+
+CREATE TABLE rental_status_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rental_id INTEGER NOT NULL REFERENCES rental(id) ON DELETE CASCADE,
+  old_status TEXT,
+  new_status TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  changed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE user_preference (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE,
+  language TEXT NOT NULL DEFAULT 'fr' CHECK (language IN ('fr','en')),
+  notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX idx_rental_customer ON rental(customer_id);

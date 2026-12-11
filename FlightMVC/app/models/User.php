@@ -15,7 +15,7 @@ class User {
     }
     
     public function findById(int $id): ?array {
-        $stmt = $this->db->prepare('SELECT id, name, email, role, is_active, created_at FROM user WHERE id = ?');
+        $stmt = $this->db->prepare('SELECT id, name, email, role, is_active, email_verified_at, created_at FROM user WHERE id = ?');
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
     }
@@ -51,7 +51,7 @@ class User {
     public function paginate(int $page = 1, int $perPage = 10): array {
         $offset = ($page - 1) * $perPage;
         
-        $stmt = $this->db->prepare('SELECT id, name, email, role, is_active, created_at FROM user ORDER BY created_at DESC LIMIT ? OFFSET ?');
+        $stmt = $this->db->prepare('SELECT id, name, email, role, is_active, email_verified_at, created_at FROM user ORDER BY created_at DESC LIMIT ? OFFSET ?');
         $stmt->bindValue(1, $perPage, PDO::PARAM_INT);
         $stmt->bindValue(2, $offset, PDO::PARAM_INT);
         $stmt->execute();
@@ -67,5 +67,33 @@ class User {
             'total' => $total,
             'per_page' => $perPage,
         ];
+    }
+
+    public function markEmailAsVerified(int $id): bool {
+        $stmt = $this->db->prepare('UPDATE user SET email_verified_at = datetime(\'now\') WHERE id = ?');
+        return $stmt->execute([$id]);
+    }
+
+    public function isEmailVerified(int $id): bool {
+        $stmt = $this->db->prepare('SELECT email_verified_at FROM user WHERE id = ?');
+        $stmt->execute([$id]);
+        $result = $stmt->fetch();
+        return $result !== null && $result['email_verified_at'] !== null;
+    }
+
+    public function findByVerificationToken(string $token): ?array {
+        $tokenHash = hash('sha256', $token);
+        $stmt = $this->db->prepare('
+            SELECT u.* FROM user u
+            JOIN email_verification ev ON u.id = ev.user_id
+            WHERE ev.token_hash = ? AND ev.used_at IS NULL AND ev.expires_at > datetime(\'now\')
+        ');
+        $stmt->execute([$tokenHash]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function updateEmail(int $id, string $newEmail): bool {
+        $stmt = $this->db->prepare('UPDATE user SET email = ?, email_verified_at = NULL WHERE id = ?');
+        return $stmt->execute([$newEmail, $id]);
     }
 }

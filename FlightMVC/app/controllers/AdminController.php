@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class AdminController {
     private User $userModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->userModel = new User();
+        $this->auditLog = new AuditLog();
     }
     
     public function users(): void {
@@ -52,18 +54,7 @@ class AdminController {
         $content .= '</table>';
         
         // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $result['pages']; $i++) {
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/admin/users?page=' . $i . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
-        }
+        $content .= render_pagination($page, $result['pages'], $result['total'], '/admin/users', []);
         
         $content .= '<p><a href="/">Retour</a></p>';
         
@@ -104,7 +95,9 @@ class AdminController {
         }
         
         try {
+            $oldRole = $user['role'];
             $this->userModel->updateRole($id, $newRole);
+            $this->auditLog->logRoleChange($id, $oldRole, $newRole, $currentUser['id']);
             flash('success', 'Rôle mis à jour avec succès.');
         } catch (Exception $e) {
             log_error('Role update error: ' . $e->getMessage());

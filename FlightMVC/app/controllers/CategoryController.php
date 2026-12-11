@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class CategoryController {
     private Category $categoryModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->categoryModel = new Category();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -55,6 +57,13 @@ class CategoryController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
 
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/categories/new');
+            }
+
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
 
@@ -91,11 +100,8 @@ class CategoryController {
         $content = '<h1>Nouvelle Catégorie</h1>';
         $content .= '<form method="POST" action="/categories">';
         $content .= csrf_field();
-        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label')) . '" required>';
-        if (isset($errors['label'])) {
-            $content .= '<br><span style="color: red;">' . e($errors['label']) . '</span>';
-        }
-        $content .= '</div><br>';
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
+        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label')) . '" required></div><br>';
         $content .= '<div><label>Description:</label><br><textarea name="description" rows="3">' . e(old('description')) . '</textarea></div><br>';
         $content .= '<button type="submit">Créer</button>';
         $content .= ' <a href="/categories">Annuler</a>';
@@ -119,9 +125,16 @@ class CategoryController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/categories/' . $id . '/edit');
+            }
 
             $label = trim($_POST['label'] ?? '');
             $description = trim($_POST['description'] ?? '') ?: null;
@@ -159,11 +172,8 @@ class CategoryController {
         $content = '<h1>Modifier Catégorie</h1>';
         $content .= '<form method="POST" action="/categories/' . $id . '">';
         $content .= csrf_field();
-        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label') ?: $category['label']) . '" required>';
-        if (isset($errors['label'])) {
-            $content .= '<br><span style="color: red;">' . e($errors['label']) . '</span>';
-        }
-        $content .= '</div><br>';
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
+        $content .= '<div><label>Libellé:</label><br><input type="text" name="label" value="' . e(old('label') ?: $category['label']) . '" required></div><br>';
         $content .= '<div><label>Description:</label><br><textarea name="description" rows="3">' . e(old('description') ?: $category['description']) . '</textarea></div><br>';
         $content .= '<button type="submit">Modifier</button>';
         $content .= ' <a href="/categories">Annuler</a>';
@@ -233,6 +243,7 @@ class CategoryController {
         
         try {
             $this->categoryModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'category', $id, true);
             flash('success', 'Catégorie supprimée avec succès.');
         } catch (Exception $e) {
             log_error('Category deletion error: ' . $e->getMessage());

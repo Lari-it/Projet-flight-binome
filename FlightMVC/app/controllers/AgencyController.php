@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 class AgencyController {
     private Agency $agencyModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->agencyModel = new Agency();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -233,6 +235,7 @@ class AgencyController {
         
         try {
             $this->agencyModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'agency', $id, true);
             flash('success', 'Agence supprimée avec succès.');
         } catch (Exception $e) {
             log_error('Agency deletion error: ' . $e->getMessage());

@@ -5,11 +5,13 @@ class VehicleController {
     private Vehicle $vehicleModel;
     private Category $categoryModel;
     private Agency $agencyModel;
-    
+    private AuditLog $auditLog;
+
     public function __construct() {
         $this->vehicleModel = new Vehicle();
         $this->categoryModel = new Category();
         $this->agencyModel = new Agency();
+        $this->auditLog = new AuditLog();
     }
     
     public function index(): void {
@@ -61,17 +63,31 @@ class VehicleController {
             $content .= '<p><a href="/vehicles/new">Nouveau véhicule</a></p>';
         }
         
-        // Table
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
-        $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
-        $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
-        $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
-        $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
-        
+        // Empty state
         if (empty($result['items'])) {
-            $content .= '<p>Aucun véhicule ne correspond à votre recherche.</p>';
+            $content .= '<div class="empty-state">';
+            $content .= '<div class="empty-state-icon">🚗</div>';
+            $content .= '<div class="empty-state-title">Aucun véhicule trouvé</div>';
+            $content .= '<p>';
+            if ($q !== '' || $categoryId !== null || $agencyId !== null || $status !== null) {
+                $content .= 'Aucun véhicule ne correspond à vos filtres. <a href="/vehicles">Effacer les filtres</a>';
+            } else {
+                $content .= 'Commencez par ajouter votre premier véhicule.';
+                if (can('vehicles.create')) {
+                    $content .= ' <a href="/vehicles/new">Créer un véhicule</a>';
+                }
+            }
+            $content .= '</p>';
+            $content .= '</div>';
         } else {
+            // Table
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
+            $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
+            $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
+            $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
+            $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
+            
             foreach ($result['items'] as $vehicle) {
                 $content .= '<tr>';
                 $content .= '<td>' . e($vehicle['plate']) . '</td>';
@@ -93,22 +109,12 @@ class VehicleController {
                 $content .= '</td>';
                 $content .= '</tr>';
             }
+            
             $content .= '</table>';
-        }
-        
-        // Pagination
-        if ($result['pages'] > 1) {
-            $content .= '<p>Page ' . $page . ' sur ' . $result['pages'] . ' - Total: ' . $result['total'] . '</p>';
-            $content .= '<p>';
-            for ($i = 1; $i <= $result['pages']; $i++) {
-                $params = http_build_query(array_filter(['page' => $i, 'sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]));
-                if ($i === $page) {
-                    $content .= $i . ' ';
-                } else {
-                    $content .= '<a href="/vehicles?' . $params . '">' . $i . '</a> ';
-                }
-            }
-            $content .= '</p>';
+            
+            // Pagination
+            $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]);
+            $content .= render_pagination($page, $result['pages'], $result['total'], '/vehicles', $params);
         }
         
         require __DIR__ . '/../views/layout.php';
@@ -176,7 +182,14 @@ class VehicleController {
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/vehicles/new');
+            }
+
             $plate = trim($_POST['plate'] ?? '');
             $brand = trim($_POST['brand'] ?? '');
             $model = trim($_POST['model'] ?? '');
@@ -244,8 +257,9 @@ class VehicleController {
         clear_old_input();
         
         $content = '<h1>Nouveau Véhicule</h1>';
-        $content .= '<form method="POST" action="/vehicles">';
+        $content .= '<form method="POST" action="/vehicles" data-save-form>';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate')) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand')) . '" required></div><br>';
         $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model')) . '" required></div><br>';
@@ -293,13 +307,20 @@ class VehicleController {
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
-        
+
         $categories = $this->categoryModel->all();
         $agencies = $this->agencyModel->all();
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             CsrfMiddleware::check();
-            
+
+            // Anti-double-submit
+            $formToken = $_POST['_form_token'] ?? '';
+            if (!verify_form_token($formToken)) {
+                flash('error', 'Formulaire déjà soumis. Veuillez rafraîchir la page.');
+                redirect('/vehicles/' . $id . '/edit');
+            }
+
             $plate = trim($_POST['plate'] ?? '');
             $brand = trim($_POST['brand'] ?? '');
             $model = trim($_POST['model'] ?? '');
@@ -367,8 +388,9 @@ class VehicleController {
         clear_old_input();
         
         $content = '<h1>Modifier Véhicule</h1>';
-        $content .= '<form method="POST" action="/vehicles/' . $id . '">';
+        $content .= '<form method="POST" action="/vehicles/' . $id . '" data-save-form>';
         $content .= csrf_field();
+        $content .= '<input type="hidden" name="_form_token" value="' . form_token() . '">';
         $content .= '<div><label>Plaque:</label><br><input type="text" name="plate" value="' . e(old('plate') ?: $vehicle['plate']) . '" required></div><br>';
         $content .= '<div><label>Marque:</label><br><input type="text" name="brand" value="' . e(old('brand') ?: $vehicle['brand']) . '" required></div><br>';
         $content .= '<div><label>Modèle:</label><br><input type="text" name="model" value="' . e(old('model') ?: $vehicle['model']) . '" required></div><br>';
@@ -462,6 +484,7 @@ class VehicleController {
         
         try {
             $this->vehicleModel->delete($id);
+            $this->auditLog->logDelete(current_user()['id'], 'vehicle', $id, true);
             flash('success', 'Véhicule supprimé avec succès.');
         } catch (Exception $e) {
             log_error('Vehicle deletion error: ' . $e->getMessage());
