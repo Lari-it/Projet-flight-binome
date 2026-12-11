@@ -30,6 +30,14 @@ class TrashController {
         // Get deleted rentals
         $stmt = $this->db->query('SELECT r.*, c.last_name, c.first_name FROM rental r JOIN customer c ON r.customer_id = c.id WHERE r.deleted_at IS NOT NULL ORDER BY r.deleted_at DESC');
         $rentals = $stmt->fetchAll();
+
+        // Get deleted categories
+        $stmt = $this->db->query('SELECT * FROM category WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC');
+        $categories = $stmt->fetchAll();
+
+        // Get deleted agencies
+        $stmt = $this->db->query('SELECT * FROM agency WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC');
+        $agencies = $stmt->fetchAll();
         
         $content = '<h1>Corbeille</h1>';
         
@@ -77,10 +85,10 @@ class TrashController {
         
         $content .= '<h2>Contrats (' . count($rentals) . ')</h2>';
         if (empty($rentals)) {
-            $content .= '<p>Aucun contrat supprimé.</p>';
+            $content .= '<p>Aucun contrat supprime.</p>';
         } else {
             $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Supprimé le</th><th>Actions</th></tr>';
+            $content .= '<tr><th>N°</th><th>Client</th><th>Dates</th><th>Supprime le</th><th>Actions</th></tr>';
             foreach ($rentals as $rental) {
                 $content .= '<tr>';
                 $content .= '<td>' . $rental['id'] . '</td>';
@@ -89,7 +97,48 @@ class TrashController {
                 $content .= '<td>' . format_date($rental['deleted_at']) . '</td>';
                 $content .= '<td>';
                 $content .= '<a href="/trash/rental/' . $rental['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/rental/' . $rental['id'] . '/purge">Supprimer définitivement</a>';
+                $content .= '<a href="/trash/rental/' . $rental['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+        }
+
+        $content .= '<h2>Categories (' . count($categories) . ')</h2>';
+        if (empty($categories)) {
+            $content .= '<p>Aucune categorie supprimee.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Label</th><th>Description</th><th>Supprime le</th><th>Actions</th></tr>';
+            foreach ($categories as $category) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($category['label']) . '</td>';
+                $content .= '<td>' . e($category['description'] ?? '') . '</td>';
+                $content .= '<td>' . format_date($category['deleted_at']) . '</td>';
+                $content .= '<td>';
+                $content .= '<a href="/trash/category/' . $category['id'] . '/restore">Restaurer</a> ';
+                $content .= '<a href="/trash/category/' . $category['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '</td>';
+                $content .= '</tr>';
+            }
+            $content .= '</table>';
+        }
+
+        $content .= '<h2>Agences (' . count($agencies) . ')</h2>';
+        if (empty($agencies)) {
+            $content .= '<p>Aucune agence supprimee.</p>';
+        } else {
+            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<tr><th>Nom</th><th>Ville</th><th>Adresse</th><th>Supprime le</th><th>Actions</th></tr>';
+            foreach ($agencies as $agency) {
+                $content .= '<tr>';
+                $content .= '<td>' . e($agency['name']) . '</td>';
+                $content .= '<td>' . e($agency['city']) . '</td>';
+                $content .= '<td>' . e($agency['address'] ?? '') . '</td>';
+                $content .= '<td>' . format_date($agency['deleted_at']) . '</td>';
+                $content .= '<td>';
+                $content .= '<a href="/trash/agency/' . $agency['id'] . '/restore">Restaurer</a> ';
+                $content .= '<a href="/trash/agency/' . $agency['id'] . '/purge">Supprimer definitivement</a>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }

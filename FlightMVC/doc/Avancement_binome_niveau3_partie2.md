@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | davida0207 |
+| ETU 1 (numéro étudiant du membre 1) | 4037 |
+| Membre 2 (nom, prénom) | Lari-it |
+| ETU 2 (numéro étudiant du membre 2) | 4220 |
+| Contexte choisi (gargote, papeterie, autre) | Location de vehicules |
+| Nom du projet | FlightMVC |
+| Adresse du dépôt Git | https://github.com/Lari-it/Projet-flight-binome.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | … |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,7 +49,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ajoute categories et agences dans TrashController |
 | Restauration d'un élément | [ ] | … | … |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
