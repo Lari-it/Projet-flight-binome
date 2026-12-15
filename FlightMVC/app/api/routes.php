@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use app\api\v1\RentalControllerV1;
-
 Flight::group('/api/v1', function () {
-    Flight::route('GET /rentals',      [RentalControllerV1::class, 'lister']);
-    Flight::route('GET /rentals/@id',  [RentalControllerV1::class, 'lire']);
+    Flight::route('GET /rentals',      function() { (new RentalControllerV1())->lister(); });
+    Flight::route('GET /rentals/@id',  function($id) { (new RentalControllerV1())->lire((int) $id); });
 });

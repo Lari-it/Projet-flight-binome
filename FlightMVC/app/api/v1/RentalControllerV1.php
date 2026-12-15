@@ -1,20 +1,18 @@
 <?php
 declare(strict_types=1);
 
-namespace app\api\v1;
-
 class RentalControllerV1
 {
-    public static function lister(): void
+    public function lister(): void
     {
-        $rentalModel = new \Rental();
+        $rentalModel = new Rental();
         $result = $rentalModel->paginate(1, 1000, 'start_date', 'DESC', '', null, null, null, null);
         Flight::json($result['items']);
     }
 
-    public static function lire(int $id): void
+    public function lire(int $id): void
     {
-        $rentalModel = new \Rental();
+        $rentalModel = new Rental();
         $rental = $rentalModel->find($id);
 
         if ($rental === null) {

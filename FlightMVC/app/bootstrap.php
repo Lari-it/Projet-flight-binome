@@ -6,10 +6,15 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 // Custom autoloader for app classes
 spl_autoload_register(function ($class) {
+    // Convert namespace to file path
+    $class = str_replace('\\', '/', $class);
     $paths = [
+        __DIR__ . '/' . $class . '.php',
         __DIR__ . '/controllers/' . $class . '.php',
         __DIR__ . '/models/' . $class . '.php',
         __DIR__ . '/middlewares/' . $class . '.php',
+        __DIR__ . '/api/' . $class . '.php',
+        __DIR__ . '/api/v1/' . $class . '.php',
     ];
     foreach ($paths as $path) {
         if (file_exists($path)) {
@@ -49,6 +54,9 @@ require_once __DIR__ . '/helpers/functions.php';
 
 // Register Flight
 Flight::init();
+
+// Set path for classes
+Flight::path(__DIR__);
 
 // Create PDO connection
 $dbPath = getenv('DB_PATH') ?: __DIR__ . '/../database/app.db';
