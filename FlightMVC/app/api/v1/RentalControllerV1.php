@@ -6,22 +6,22 @@ class RentalControllerV1
     public static function lister(): void
     {
         $liste = Rental::lister();
-        
+
         // Appliquer le présentateur
         $liste = array_map([RentalPresenterV1::class, 'presenter'], $liste);
-        
+
         Reponse::ok($liste);
     }
 
     public static function lire(int $id): void
     {
         $rental = Rental::trouver($id);
-        
+
         if ($rental === null) {
             Reponse::erreur('Location introuvable', 404);
             return;
         }
-        
+
         $rental = RentalPresenterV1::presenter($rental);
         Reponse::ok($rental);
     }

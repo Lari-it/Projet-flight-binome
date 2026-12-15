@@ -6,7 +6,10 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 // Custom autoloader for app classes
 spl_autoload_register(function ($class) {
+    // Convert namespace to file path
+    $class = str_replace('\\', '/', $class);
     $paths = [
+        __DIR__ . '/' . $class . '.php',
         __DIR__ . '/controllers/' . $class . '.php',
         __DIR__ . '/models/' . $class . '.php',
         __DIR__ . '/middlewares/' . $class . '.php',
@@ -52,6 +55,9 @@ require_once __DIR__ . '/helpers/functions.php';
 
 // Register Flight
 Flight::init();
+
+// Set path for classes
+Flight::path(__DIR__);
 
 // Create PDO connection
 $dbPath = getenv('DB_PATH') ?: __DIR__ . '/../database/app.db';
