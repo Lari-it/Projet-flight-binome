@@ -15,6 +15,7 @@ spl_autoload_register(function ($class) {
         __DIR__ . '/middlewares/' . $class . '.php',
         __DIR__ . '/api/' . $class . '.php',
         __DIR__ . '/api/v1/' . $class . '.php',
+        __DIR__ . '/api/v2/' . $class . '.php',
     ];
     foreach ($paths as $path) {
         if (file_exists($path)) {
