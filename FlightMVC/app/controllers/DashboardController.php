@@ -100,20 +100,15 @@ class DashboardController {
         
         // Monthly series
         $content .= '<h2>Chiffre d\'affaires mensuel (6 derniers mois)</h2>';
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th>Mois</th><th>CA</th></tr>';
-        foreach ($kpi['monthly_series'] as $item) {
-            $content .= '<tr>';
-            $content .= '<td>' . e($item['month']) . '</td>';
-            $content .= '<td>' . format_money($item['revenue']) . '</td>';
-            $content .= '</tr>';
-        }
-        $content .= '</table>';
-        
-        // JSON data for potential chart
-        $content .= '<h3>Données JSON (pour graphiques)</h3>';
-        $content .= '<pre>' . e(json_encode($kpi['monthly_series'], JSON_PRETTY_PRINT)) . '</pre>';
-        
+        $content .= '<div class="chart-container">';
+        $content .= '<canvas id="revenueChart"></canvas>';
+        $content .= '</div>';
+
+        // Pass data to JavaScript
+        $content .= '<script>';
+        $content .= 'const revenueData = ' . json_encode($kpi['monthly_series']) . ';';
+        $content .= '</script>';
+
         require __DIR__ . '/../views/layout.php';
     }
 }

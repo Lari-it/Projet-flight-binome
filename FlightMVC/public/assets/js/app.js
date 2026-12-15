@@ -392,4 +392,88 @@ document.addEventListener('DOMContentLoaded', function() {
             form.appendChild(tokenInput);
         }
     });
+
+    // Graphique de revenus mensuels (Chart.js)
+    if (typeof revenueData !== 'undefined' && document.getElementById('revenueChart')) {
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const months = revenueData.map(item => item.month);
+        const revenues = revenueData.map(item => item.revenue);
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Chiffre d\'affaires (Ar)',
+                    data: revenues,
+                    borderColor: '#55A9C0',
+                    backgroundColor: 'rgba(85, 169, 192, 0.2)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#55A9C0',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: {
+                            color: '#e5e5e5',
+                            font: {
+                                size: 14,
+                                family: 'Poppins'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(2, 12, 16, 0.9)',
+                        titleColor: '#55A9C0',
+                        bodyColor: '#e5e5e5',
+                        borderColor: '#55A9C0',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed.y;
+                                return 'CA: ' + new Intl.NumberFormat('fr-MG').format(value) + ' Ar';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(85, 169, 192, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a3a3a3',
+                            callback: function(value) {
+                                return new Intl.NumberFormat('fr-MG', {
+                                    notation: 'compact',
+                                    compactDisplay: 'short'
+                                }).format(value);
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(85, 169, 192, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a3a3a3'
+                        }
+                    }
+                }
+            }
+        });
+    }
 });

@@ -1306,9 +1306,39 @@ main {
     .bottom-tab-bar {
         display: flex;
     }
-    
+
     /* Hide top nav bar on mobile */
     .nav-bar {
         display: none;
+    }
+}
+
+/* Chart Container */
+.chart-container {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: var(--space-8);
+    position: relative;
+    height: 400px;
+}
+
+.chart-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--color-accent);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        height: 300px;
+        padding: var(--space-4);
     }
 }
