@@ -12,4 +12,17 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+    public static function erreurV2(string $code, string $message, ?array $champs = null): void
+    {
+        $response = [
+            'erreur' => [
+                'code' => $code,
+                'message' => $message
+            ]
+        ];
+        if ($champs !== null) {
+            $response['erreur']['champs'] = $champs;
+        }
+        Flight::json($response, 400);
+    }
 }

@@ -295,4 +295,70 @@ class Rental {
         $result = $stmt->fetch();
         return $result ? (int) $result['daily_price'] : null;
     }
+
+    // Méthodes pour l'API (TP Webservice)
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
+    {
+        $db = Flight::get('db');
+        $sql = 'SELECT r.*, c.last_name, c.first_name, u.name as user_name
+                FROM rental r
+                JOIN customer c ON r.customer_id = c.id
+                JOIN user u ON r.user_id = u.id
+                WHERE r.deleted_at IS NULL';
+        $params = [];
+
+        if ($statut !== null && in_array($statut, ['ongoing', 'finished', 'cancelled'], true)) {
+            $sql .= ' AND r.status = ?';
+            $params[] = $statut;
+        }
+
+        $sql .= ' ORDER BY r.id DESC';
+
+        if ($limite !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $params[] = $limite;
+            $params[] = $decalage;
+        }
+
+        $stmt = $db->prepare($sql);
+        foreach ($params as $i => $param) {
+            $stmt->bindValue($i + 1, $param);
+        }
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $db = Flight::get('db');
+        $sql = 'SELECT COUNT(*) FROM rental WHERE deleted_at IS NULL';
+        $params = [];
+
+        if ($statut !== null && in_array($statut, ['ongoing', 'finished', 'cancelled'], true)) {
+            $sql .= ' AND status = ?';
+            $params[] = $statut;
+        }
+
+        $stmt = $db->prepare($sql);
+        foreach ($params as $i => $param) {
+            $stmt->bindValue($i + 1, $param);
+        }
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function trouver(int $id): ?array
+    {
+        $db = Flight::get('db');
+        $stmt = $db->prepare('
+            SELECT r.*, c.last_name, c.first_name, c.phone, c.email, u.name as user_name
+            FROM rental r
+            JOIN customer c ON r.customer_id = c.id
+            JOIN user u ON r.user_id = u.id
+            WHERE r.id = ? AND r.deleted_at IS NULL
+        ');
+        $stmt->execute([$id]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ?: null;
+    }
 }
