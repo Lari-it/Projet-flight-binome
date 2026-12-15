@@ -284,9 +284,3 @@ Flight::route('POST /resend-verification', function() {
 Flight::route('GET /confirm-email-change/@token', function($token) {
     (new ProfileController())->confirmEmailChange($token);
 });
-
-// 404 handler
-Flight::map('notFound', function() {
-    http_response_code(404);
-    require __DIR__ . '/views/errors/404.php';
-});

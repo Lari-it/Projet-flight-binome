@@ -28,5 +28,16 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/routes.php';
+require __DIR__ . '/../app/api/routes.php';
+
+// Configure notFound handler for API routes
+Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        http_response_code(404);
+        require __DIR__ . '/../app/views/errors/404.php';
+    }
+});
 
 Flight::start();
