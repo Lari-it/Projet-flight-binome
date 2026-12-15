@@ -290,6 +290,11 @@ require_once __DIR__ . '/api/routes.php';
 
 // 404 handler
 Flight::map('notFound', function() {
-    http_response_code(404);
-    require __DIR__ . '/views/errors/404.php';
+    $url = Flight::request()->url;
+    if (str_starts_with($url, '/api')) {
+        Flight::json(['erreur' => 'Route introuvable'], 404);
+    } else {
+        http_response_code(404);
+        require __DIR__ . '/views/errors/404.php';
+    }
 });

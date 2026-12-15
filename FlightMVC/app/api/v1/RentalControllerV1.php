@@ -7,7 +7,7 @@ class RentalControllerV1
     {
         $rentalModel = new Rental();
         $result = $rentalModel->paginate(1, 1000, 'start_date', 'DESC', '', null, null, null, null);
-        Flight::json($result['items']);
+        Reponse::ok($result['items']);
     }
 
     public function lire(int $id): void
@@ -16,10 +16,10 @@ class RentalControllerV1
         $rental = $rentalModel->find($id);
 
         if ($rental === null) {
-            Flight::json(['erreur' => 'Rental introuvable'], 404);
+            Reponse::erreur('Rental introuvable', 404);
             return;
         }
 
-        Flight::json($rental);
+        Reponse::ok($rental);
     }
 }
