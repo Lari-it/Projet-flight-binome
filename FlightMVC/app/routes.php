@@ -285,6 +285,9 @@ Flight::route('GET /confirm-email-change/@token', function($token) {
     (new ProfileController())->confirmEmailChange($token);
 });
 
+// API Routes
+require_once __DIR__ . '/api/routes.php';
+
 // 404 handler
 Flight::map('notFound', function() {
     http_response_code(404);
