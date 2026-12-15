@@ -21,7 +21,7 @@
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | Fait | 20 | |
 | 7 | Version 2 | Fait | 40 | |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 10 | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 

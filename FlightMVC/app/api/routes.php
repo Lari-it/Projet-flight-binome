@@ -8,7 +8,7 @@ Flight::group('/api/v1', function () {
     Flight::route('POST /rentals',     [RentalControllerV1::class, 'creer']);
     Flight::route('PUT /rentals/@id',  [RentalControllerV1::class, 'modifier']);
     Flight::route('DELETE /rentals/@id', [RentalControllerV1::class, 'supprimer']);
-});
+}, [new DeprecationMiddleware()]);
 
 // API v2 routes
 Flight::group('/api/v2', function () {
