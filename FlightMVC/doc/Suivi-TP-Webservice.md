@@ -22,8 +22,8 @@
 | 6 | Pourquoi versionner (exercice) | Fait | 20 | |
 | 7 | Version 2 | Fait | 40 | |
 | 8 | Dépréciation de la v1 | Fait | 10 | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 9 | Documentation | Fait | 15 | |
+| 10 | Facultatif | Fait | 20 | |
 
 ---
 
