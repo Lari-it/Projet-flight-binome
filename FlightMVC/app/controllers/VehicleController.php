@@ -18,7 +18,7 @@ class VehicleController {
         AuthMiddleware::check();
         
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $perPage = 10;
+        $perPage = 18;
         $sort = $_GET['sort'] ?? 'plate';
         $dir = $_GET['dir'] ?? 'ASC';
         $q = $_GET['q'] ?? '';
@@ -30,42 +30,48 @@ class VehicleController {
         $categories = $this->categoryModel->all();
         $agencies = $this->agencyModel->all();
         
-        $content = '<h1>Véhicules</h1>';
-        
-        // Filters form
-        $content .= '<form method="GET" action="/vehicles">';
-        $content .= '<input type="text" name="q" value="' . e($q) . '" placeholder="Rechercher (plaque, marque, modèle)...">';
-        $content .= '<select name="category_id"><option value="">Toutes catégories</option>';
+        $content = '<div class="vehicle-page">';
+        $content .= '<div class="vehicle-page-heading"><div><span class="vehicle-eyebrow">LE PARC AUTOMOBILE</span><h1>Nos véhicules</h1><p>' . (int) $result['total'] . ' véhicule' . ($result['total'] === 1 ? '' : 's') . ' dans votre flotte</p></div>';
+        if (can('vehicles.create')) {
+            $content .= '<a class="btn btn-primary" href="/vehicles/new">+ Nouveau véhicule</a>';
+        }
+        $content .= '</div>';
+        $content .= '<p class="vehicle-image-note">Les photos sont des illustrations ; elles peuvent ne pas représenter exactement le véhicule présenté.</p>';
+
+        $content .= '<form class="vehicle-filters" method="GET" action="/vehicles">';
+        $content .= '<input type="search" name="q" value="' . e($q) . '" placeholder="Rechercher une plaque, marque ou modèle..." aria-label="Rechercher un véhicule">';
+        $content .= '<select name="category_id" aria-label="Filtrer par catégorie"><option value="">Toutes catégories</option>';
         foreach ($categories as $cat) {
             $selected = $categoryId === (int) $cat['id'] ? ' selected' : '';
             $content .= '<option value="' . $cat['id'] . '"' . $selected . '>' . e($cat['label']) . '</option>';
         }
         $content .= '</select>';
-        $content .= '<select name="agency_id"><option value="">Toutes agences</option>';
+        $content .= '<select name="agency_id" aria-label="Filtrer par agence"><option value="">Toutes agences</option>';
         foreach ($agencies as $agency) {
             $selected = $agencyId === (int) $agency['id'] ? ' selected' : '';
             $content .= '<option value="' . $agency['id'] . '"' . $selected . '>' . e($agency['name']) . ' (' . e($agency['city']) . ')</option>';
         }
         $content .= '</select>';
-        $content .= '<select name="status"><option value="">Tous statuts</option>';
+        $content .= '<select name="status" aria-label="Filtrer par statut"><option value="">Tous statuts</option>';
         $content .= '<option value="available"' . ($status === 'available' ? ' selected' : '') . '>Disponible</option>';
         $content .= '<option value="rented"' . ($status === 'rented' ? ' selected' : '') . '>Loué</option>';
         $content .= '<option value="maintenance"' . ($status === 'maintenance' ? ' selected' : '') . '>Maintenance</option>';
         $content .= '</select>';
-        $content .= '<button type="submit">Filtrer</button>';
+        $content .= '<select name="sort" aria-label="Trier par">';
+        foreach (['plate' => 'Plaque', 'brand' => 'Marque', 'daily_price' => 'Prix/jour', 'status' => 'Statut'] as $sortKey => $sortLabel) {
+            $selected = $sort === $sortKey ? ' selected' : '';
+            $content .= '<option value="' . $sortKey . '"' . $selected . '>Trier : ' . $sortLabel . '</option>';
+        }
+        $content .= '</select>';
+        $content .= '<select name="dir" aria-label="Ordre de tri"><option value="ASC"' . ($dir === 'ASC' ? ' selected' : '') . '>Croissant</option><option value="DESC"' . ($dir === 'DESC' ? ' selected' : '') . '>Décroissant</option></select>';
+        $content .= '<button class="btn btn-primary" type="submit">Filtrer</button>';
         if ($q !== '' || $categoryId !== null || $agencyId !== null || $status !== null) {
             $content .= ' <a href="/vehicles">Effacer</a>';
         }
         $content .= '</form>';
         
-        // New vehicle link
-        if (can('vehicles.create')) {
-            $content .= '<p><a href="/vehicles/new">Nouveau véhicule</a></p>';
-        }
-        
-        // Empty state
         if (empty($result['items'])) {
-            $content .= '<div class="empty-state">';
+            $content .= '<div class="empty-state vehicle-empty-state">';
             $content .= '<div class="empty-state-icon">🚗</div>';
             $content .= '<div class="empty-state-title">Aucun véhicule trouvé</div>';
             $content .= '<p>';
@@ -80,44 +86,56 @@ class VehicleController {
             $content .= '</p>';
             $content .= '</div>';
         } else {
-            // Table
-            $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th><a href="/vehicles?sort=plate&dir=' . ($sort === 'plate' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Plaque</a></th>';
-            $content .= '<th>Marque</th><th>Modèle</th><th>Année</th>';
-            $content .= '<th><a href="/vehicles?sort=daily_price&dir=' . ($sort === 'daily_price' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Prix/jour</a></th>';
-            $content .= '<th><a href="/vehicles?sort=status&dir=' . ($sort === 'status' && $dir === 'ASC' ? 'DESC' : 'ASC') . '">Statut</a></th>';
-            $content .= '<th>Catégorie</th><th>Agence</th><th>Actions</th></tr>';
-            
+            $content .= '<div class="vehicle-card-grid">';
             foreach ($result['items'] as $vehicle) {
-                $content .= '<tr>';
-                $content .= '<td>' . e($vehicle['plate']) . '</td>';
-                $content .= '<td>' . e($vehicle['brand']) . '</td>';
-                $content .= '<td>' . e($vehicle['model']) . '</td>';
-                $content .= '<td>' . $vehicle['year'] . '</td>';
-                $content .= '<td>' . format_money($vehicle['daily_price']) . '</td>';
-                $content .= '<td>' . e($vehicle['status']) . '</td>';
-                $content .= '<td>' . e($vehicle['category_label']) . '</td>';
-                $content .= '<td>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</td>';
-                $content .= '<td>';
-                $content .= '<a href="/vehicles/' . $vehicle['id'] . '">Voir</a> ';
+                $id = (int) $vehicle['id'];
+                $statusInfo = [
+                    'available' => ['Disponible', 'available'],
+                    'rented' => ['En location', 'rented'],
+                    'maintenance' => ['En maintenance', 'maintenance'],
+                ][$vehicle['status']] ?? ['Statut inconnu', 'unknown'];
+
+                $content .= '<article class="vehicle-card">';
+                $content .= '<div class="vehicle-card-image"><img src="' . e($this->photoFor($vehicle)) . '" alt="Photo illustrative pour ' . e($vehicle['brand'] . ' ' . $vehicle['model']) . '" loading="lazy" decoding="async">';
+                $content .= '<span class="vehicle-status vehicle-status-' . e($statusInfo[1]) . '">' . e($statusInfo[0]) . '</span></div>';
+                $content .= '<div class="vehicle-card-body">';
+                $content .= '<div class="vehicle-card-title"><div><span class="vehicle-category">' . e($vehicle['category_label']) . '</span><h2>' . e($vehicle['brand']) . ' ' . e($vehicle['model']) . '</h2></div><span class="vehicle-year">' . e($vehicle['year'] ?? '—') . '</span></div>';
+                $content .= '<div class="vehicle-card-details"><span><small>Agence</small><strong>' . e($vehicle['agency_city']) . '</strong></span><span><small>Immatriculation</small><strong>' . e($vehicle['plate']) . '</strong></span></div>';
+                $content .= '<div class="vehicle-card-footer"><p class="vehicle-price"><strong>' . e(format_money($vehicle['daily_price'])) . '</strong><span> / jour</span></p>';
+                $content .= '<div class="vehicle-card-actions"><a class="vehicle-details-link" href="/vehicles/' . $id . '">Détails <span aria-hidden="true">→</span></a>';
                 if (can('vehicles.edit')) {
-                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/edit">Modifier</a> ';
+                    $content .= '<a class="vehicle-edit-link" href="/vehicles/' . $id . '/edit">Modifier</a>';
                 }
                 if (can('vehicles.delete')) {
-                    $content .= '<a href="/vehicles/' . $vehicle['id'] . '/delete">Supprimer</a>';
+                    $content .= '<a class="vehicle-edit-link" href="/vehicles/' . $id . '/delete">Supprimer</a>';
                 }
-                $content .= '</td>';
-                $content .= '</tr>';
+                $content .= '</div></div></div></article>';
             }
-            
-            $content .= '</table>';
-            
-            // Pagination
+            $content .= '</div>';
+
             $params = array_filter(['sort' => $sort, 'dir' => $dir, 'q' => $q, 'category_id' => $categoryId, 'agency_id' => $agencyId, 'status' => $status]);
             $content .= render_pagination($page, $result['pages'], $result['total'], '/vehicles', $params);
         }
-        
+        $content .= '</div>';
+
         require __DIR__ . '/../views/layout.php';
+    }
+
+    private function photoFor(array $vehicle): string
+    {
+        $imagePath = '/assets/images/vehicles/fleet-' . str_pad((string) $vehicle['id'], 2, '0', STR_PAD_LEFT) . '.jpg';
+        if (is_file(__DIR__ . '/../../public' . $imagePath)) {
+            return $imagePath;
+        }
+
+        $categoryImages = [
+            'citadine' => 'fleet-01.jpg',
+            'berline' => 'fleet-03.jpg',
+            '4x4' => 'fleet-06.jpg',
+            'minibus' => 'fleet-07.jpg',
+        ];
+        $category = strtolower((string) ($vehicle['category_label'] ?? ''));
+        return '/assets/images/vehicles/' . ($categoryImages[$category] ?? 'fleet-01.jpg');
     }
     
     public function show(int $id): void {
@@ -131,27 +149,29 @@ class VehicleController {
         }
         
         $history = $this->vehicleModel->getRentalHistory($id);
-        
-        $content = '<h1>Détail Véhicule</h1>';
-        $content .= '<p><strong>Plaque:</strong> ' . e($vehicle['plate']) . '</p>';
-        $content .= '<p><strong>Marque:</strong> ' . e($vehicle['brand']) . '</p>';
-        $content .= '<p><strong>Modèle:</strong> ' . e($vehicle['model']) . '</p>';
-        $content .= '<p><strong>Année:</strong> ' . $vehicle['year'] . '</p>';
-        $content .= '<p><strong>Prix/jour:</strong> ' . format_money($vehicle['daily_price']) . '</p>';
-        $content .= '<p><strong>Statut:</strong> ' . e($vehicle['status']) . '</p>';
-        $content .= '<p><strong>Catégorie:</strong> ' . e($vehicle['category_label']) . '</p>';
-        $content .= '<p><strong>Agence:</strong> ' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</p>';
-        $content .= '<p><a href="/vehicles">Retour à la liste</a></p>';
-        
+        $statusInfo = [
+            'available' => ['Disponible', 'available'],
+            'rented' => ['En location', 'rented'],
+            'maintenance' => ['En maintenance', 'maintenance'],
+        ][$vehicle['status']] ?? ['Statut inconnu', 'unknown'];
+
+        $content = '<div class="vehicle-detail-page"><p class="vehicle-image-note">Photo illustrative : elle peut ne pas représenter exactement ce véhicule.</p>';
+        $content .= '<section class="vehicle-detail-hero"><div class="vehicle-detail-image"><img src="' . e($this->photoFor($vehicle)) . '" alt="Photo illustrative pour ' . e($vehicle['brand'] . ' ' . $vehicle['model']) . '"></div>';
+        $content .= '<div class="vehicle-detail-copy"><span class="vehicle-category">' . e($vehicle['category_label']) . '</span><h1>' . e($vehicle['brand']) . ' ' . e($vehicle['model']) . '</h1>';
+        $content .= '<span class="vehicle-status vehicle-status-' . e($statusInfo[1]) . '">' . e($statusInfo[0]) . '</span>';
+        $content .= '<p class="vehicle-price vehicle-detail-price"><strong>' . e(format_money($vehicle['daily_price'])) . '</strong><span> / jour</span></p>';
+        $content .= '<dl class="vehicle-detail-facts"><div><dt>Année</dt><dd>' . e($vehicle['year'] ?? '—') . '</dd></div><div><dt>Immatriculation</dt><dd>' . e($vehicle['plate']) . '</dd></div><div><dt>Agence</dt><dd>' . e($vehicle['agency_name']) . ' (' . e($vehicle['agency_city']) . ')</dd></div></dl>';
+        $content .= '<div class="vehicle-detail-actions"><a class="vehicle-details-link" href="/vehicles">← Retour aux véhicules</a>';
         if (can('vehicles.edit')) {
-            $content .= ' <a href="/vehicles/' . $id . '/edit">Modifier</a>';
+            $content .= '<a class="btn btn-primary" href="/vehicles/' . $id . '/edit">Modifier le véhicule</a>';
         }
-        
-        $content .= '<h2>Historique de location</h2>';
+        $content .= '</div></div></section>';
+
+        $content .= '<section class="vehicle-rental-history"><h2>Historique de location</h2>';
         if (empty($history)) {
             $content .= '<p>Aucune location.</p>';
         } else {
-            $content .= '<table border="1" cellpadding="5">';
+            $content .= '<table class="vehicle-detail-table">';
             $content .= '<tr><th>Contrat</th><th>Dates</th><th>Client</th><th>Employé</th><th>Statut</th></tr>';
             foreach ($history as $rental) {
                 $content .= '<tr>';
@@ -164,7 +184,8 @@ class VehicleController {
             }
             $content .= '</table>';
         }
-        
+        $content .= '</section></div>';
+
         require __DIR__ . '/../views/layout.php';
     }
     

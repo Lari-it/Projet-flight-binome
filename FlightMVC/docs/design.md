@@ -348,3 +348,6 @@ Ces maquettes servent de référence pour l'implémentation finale.
 - [ ] Mode sombre/clair (toggle)
 - [ ] Export des données (CSV, PDF)
 - [ ] Notifications push pour les alertes dashboard
+## Photos du parc automobile
+
+La liste des véhicules est présentée sous forme de cartes responsives avec une photo, le statut, le tarif journalier, l'année, la catégorie, l'agence et l'immatriculation. Les photos téléchargées sont stockées dans `public/assets/images/vehicles/` et associées aux véhicules de démonstration par leur identifiant ; elles sont explicitement signalées comme illustratives et ne remplacent pas les photos réelles des véhicules.
