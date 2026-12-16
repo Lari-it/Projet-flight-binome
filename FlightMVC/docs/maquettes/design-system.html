@@ -3,20 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f9fa">
     <title>Design System Demo - Car Rental</title>
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="../../public/assets/css/app.css">
     <style>
+        .design-system-page {
+            width: min(100% - 32px, 1320px);
+            margin: 0 auto;
+            padding: 48px 0;
+        }
+        .design-system-page > h1 {
+            margin-bottom: 36px;
+            color: var(--md-sys-color-on-surface);
+            text-align: center;
+        }
         .demo-section {
-            margin-bottom: 64px;
+            margin-bottom: 28px;
             padding: 32px;
-            background: var(--color-bg-secondary);
+            background: var(--md-sys-color-surface-container-lowest);
             border-radius: var(--radius-xl);
-            border: 2px solid var(--color-border);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            box-shadow: var(--shadow-sm);
         }
         .demo-section h2 {
             margin-bottom: 24px;
             padding-bottom: 16px;
-            border-bottom: 2px solid var(--color-border-light);
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-surface);
         }
         .demo-grid {
             display: grid;
@@ -29,6 +42,7 @@
             border-radius: var(--radius-md);
             text-align: center;
         }
+        .color-swatch small { display: block; margin-top: 6px; }
         .color-swatch span {
             display: block;
             margin-top: 8px;
@@ -48,90 +62,95 @@
             justify-content: center;
             font-size: 12px;
             font-weight: 600;
-            color: var(--color-bg-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+        @media (max-width: 600px) {
+            .design-system-page { padding: 24px 0; }
+            .demo-section { padding: 20px; }
         }
     </style>
 </head>
 <body>
-    <div style="padding: 64px; max-width: 1400px; margin: 0 auto;">
-        <h1 style="text-align: center; margin-bottom: 64px;">Design System - Car Rental</h1>
+    <main class="design-system-page">
+        <h1>Design System - Car Rental</h1>
 
         <!-- Colors -->
         <div class="demo-section">
             <h2>Couleurs</h2>
-            <h3>Couleurs principales</h3>
+            <h3>Surfaces et contours</h3>
             <div class="demo-grid">
-                <div class="color-swatch" style="background: var(--color-bg-primary); border: 2px solid var(--color-border);">
-                    <span>Background Primary</span>
-                    <small>#020C10</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-background); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Arrière-plan</span>
+                    <small>#f7f9fa</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-bg-secondary); border: 2px solid var(--color-border);">
-                    <span>Background Secondary</span>
-                    <small>#032A35</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Surface basse</span>
+                    <small>#f1f4f4</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-bg-tertiary); border: 2px solid var(--color-border);">
-                    <span>Background Tertiary</span>
-                    <small>#14677D</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Surface élevée</span>
+                    <small>#e6e9ea</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-border); border: 2px solid var(--color-border);">
-                    <span>Border</span>
-                    <small>#55A9C0</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-outline-variant); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Contour</span>
+                    <small>#c0c8ca</small>
                 </div>
             </div>
-            <h3>Dégradé rouge</h3>
+            <h3>Couleurs de marque</h3>
             <div class="demo-grid">
-                <div class="color-swatch" style="background: var(--red-gradient); color: white;">
-                    <span>Red Gradient</span>
+                <div class="color-swatch" style="background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);">
+                    <span>Primaire</span>
+                    <small>#006874</small>
                 </div>
-                <div class="color-swatch" style="background: var(--red-solid); color: white;">
-                    <span>Red Solid</span>
-                    <small>#dc2626</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);">
+                    <span>Conteneur primaire</span>
+                    <small>#a1efff</small>
                 </div>
-                <div class="color-swatch" style="background: var(--red-light); color: var(--color-bg-primary);">
-                    <span>Red Light</span>
-                    <small>#f87171</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-secondary); color: var(--md-sys-color-on-secondary);">
+                    <span>Secondaire</span>
+                    <small>#4a6267</small>
                 </div>
-                <div class="color-swatch" style="background: var(--red-dark); color: white;">
-                    <span>Red Dark</span>
-                    <small>#7f1d1d</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary);">
+                    <span>Tertiaire</span>
+                    <small>#52607d</small>
                 </div>
             </div>
             <h3>Couleurs de texte</h3>
             <div class="demo-grid">
-                <div class="color-swatch" style="background: var(--color-bg-primary); color: var(--color-text-primary); border: 2px solid var(--color-border);">
-                    <span>Text Primary</span>
-                    <small>#ffffff</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Texte principal</span>
+                    <small>#191c1d</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-bg-primary); color: var(--color-text-secondary); border: 2px solid var(--color-border);">
-                    <span>Text Secondary</span>
-                    <small>#e5e5e5</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface-variant); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Texte secondaire</span>
+                    <small>#40484a</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-bg-primary); color: var(--color-text-muted); border: 2px solid var(--color-border);">
-                    <span>Text Muted</span>
-                    <small>#a3a3a3</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface); color: var(--color-text-muted); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Texte discret</span>
+                    <small>#596164</small>
                 </div>
-                <div class="color-swatch" style="background: var(--color-bg-primary); color: var(--color-text-red); border: 2px solid var(--color-border);">
-                    <span>Text Red</span>
-                    <small>#fca5a5</small>
+                <div class="color-swatch" style="background: var(--md-sys-color-surface); color: var(--md-sys-color-primary); border: 1px solid var(--md-sys-color-outline-variant);">
+                    <span>Texte primaire</span>
+                    <small>#006874</small>
                 </div>
             </div>
             <h3>Couleurs d'état</h3>
             <div class="demo-grid">
                 <div class="color-swatch" style="background: var(--color-success); color: white;">
                     <span>Success</span>
-                    <small>#22c55e</small>
+                    <small>#386a20</small>
                 </div>
                 <div class="color-swatch" style="background: var(--color-error); color: white;">
                     <span>Error</span>
-                    <small>#ef4444</small>
+                    <small>#ba1a1a</small>
                 </div>
                 <div class="color-swatch" style="background: var(--color-info); color: white;">
                     <span>Info</span>
-                    <small>#3b82f6</small>
+                    <small>#3f5f90</small>
                 </div>
                 <div class="color-swatch" style="background: var(--color-warning); color: white;">
                     <span>Warning</span>
-                    <small>#f59e0b</small>
+                    <small>#795900</small>
                 </div>
             </div>
         </div>
@@ -139,13 +158,13 @@
         <!-- Typography -->
         <div class="demo-section">
             <h2>Typographie</h2>
-            <h1 style="font-size: var(--font-size-h1);">Heading 1 - 56px</h1>
-            <h2 style="font-size: var(--font-size-h2);">Heading 2 - 42px</h2>
-            <h3 style="font-size: var(--font-size-h3);">Heading 3 - 32px</h3>
-            <h4 style="font-size: var(--font-size-h4);">Heading 4 - 24px</h4>
-            <p style="font-size: var(--font-size-body);">Body text - 18px - Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-            <small style="font-size: var(--font-size-small);">Small text - 16px</small>
-            <span style="font-size: var(--font-size-xs);">XS text - 14px</span>
+            <h1 style="font-size: var(--font-size-h1);">Titre 1 · 36 px</h1>
+            <h2 style="font-size: var(--font-size-h2);">Titre 2 · 32 px</h2>
+            <h3 style="font-size: var(--font-size-h3);">Titre 3 · 28 px</h3>
+            <h4 style="font-size: var(--font-size-h4);">Titre 4 · 24 px</h4>
+            <p style="font-size: var(--font-size-body);">Texte courant · 16 px · Exemple de contenu pour l’interface de gestion.</p>
+            <small style="font-size: var(--font-size-small);">Petit texte · 14 px</small>
+            <span style="font-size: var(--font-size-xs);">Texte très petit · 12 px</span>
         </div>
 
         <!-- Spacing -->
@@ -199,8 +218,8 @@
             </div>
             <div class="form-group">
                 <label for="demo-input-focus">Input focus</label>
-                <input type="text" id="demo-input-focus" value="Texte focus" style="border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);">
-            </div>
+                <input type="text" id="demo-input-focus" value="Texte focus" style="border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(0, 104, 116, 0.14);">
+            </main>
             <div class="form-group">
                 <label for="demo-input-error">Input erreur</label>
                 <input type="text" id="demo-input-error" value="Texte erreur" class="error">

@@ -348,6 +348,33 @@ Ces maquettes servent de référence pour l'implémentation finale.
 - [ ] Mode sombre/clair (toggle)
 - [ ] Export des données (CSV, PDF)
 - [ ] Notifications push pour les alertes dashboard
+## Profil utilisateur et contrat imprimable
+
+- La fiche profil rassemble les informations du compte, son rôle, le statut de vérification de l'adresse e-mail, la photo, les coordonnées et le changement de mot de passe.
+- Les photos de profil sont stockées sous `public/assets/images/profiles/` avec des noms construits à partir de l'identifiant utilisateur. Les formats autorisés sont JPG, PNG et WebP ; la taille est limitée à 2 Mo et le contenu du fichier est contrôlé côté serveur.
+- Le même contrat imprimable est proposé à tous les rôles autorisés à consulter une location. Il affiche la personne qui a créé le contrat et son rôle ; les actions de gestion restent soumises aux permissions habituelles.
+- Les informations absentes du modèle de données (raison sociale, NIF/STAT, assurance, franchise, garantie et états des lieux) restent à compléter avant signature. Faire vérifier le modèle selon la réglementation applicable à Madagascar avant de l'utiliser comme contrat définitif.
+
 ## Photos du parc automobile
 
-La liste des véhicules est présentée sous forme de cartes responsives avec une photo, le statut, le tarif journalier, l'année, la catégorie, l'agence et l'immatriculation. Les photos téléchargées sont stockées dans `public/assets/images/vehicles/` et associées aux véhicules de démonstration par leur identifiant ; elles sont explicitement signalées comme illustratives et ne remplacent pas les photos réelles des véhicules.
+La liste des véhicules utilise des cartes responsives avec photo illustrative, statut, tarif journalier, année, catégorie, agence et immatriculation. Les visuels correspondent aux modèles de démonstration et sont stockés sous `public/assets/images/vehicles/`. Ils ne représentent pas nécessairement les exemplaires exacts de la flotte.
+
+Les crédits et licences des images Wikimedia Commons sont conservés ci-dessous. Pour les fichiers CC BY-SA, garder l'attribution et la licence lors de toute réutilisation.
+
+| Fichier | Modèle | Auteur | Licence et source |
+|---|---|---|---|
+| `fleet-01.jpg` | Renault Clio | Alexander Migl | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Renault_Clio_VI_IMG_4563.jpg) |
+| `fleet-02.jpg` | Peugeot 208 | Charles from Port Chester, New York | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peugeot_208_1.2_PureTech_100_GT_Line_(2023)_(54721349756).jpg) |
+| `fleet-03.jpg` | Toyota Corolla | オーバードライブ83 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2019-2022_Toyota_Corolla_G-X_1.8_3BA-ZRE212_(20220911).jpg) |
+| `fleet-04.jpg` | Volkswagen Passat | Jengtingchen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Volkswagen_Passat_PHEV_001.jpg) |
+| `fleet-05.jpg` | Toyota Land Cruiser | Tokumeigakarinoaoshima | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Toyota_LAND_CRUISER_GR_SPORT_(3BA-VJA300W-GNUSZ)_front.jpg) |
+| `fleet-06.jpg` | Nissan Patrol | TTTNIS | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nissan_Patrol_V6T_LE_Titanium.jpg) |
+| `fleet-07.jpg` | Mercedes Vito | Vauxford | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2017_Mercedes-Benz_Vito_111_CDi_1.6.jpg) |
+| `fleet-08.jpg` | Renault Trafic | Rudolf Stricker | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Renault_Trafic_front_20080106.jpg) |
+| `fleet-09.jpg` | Citroën C3 | Charles from Port Chester, New York | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Citro%C3%ABn_C3_1.2_PureTech_82_(2018)_(54847267292).jpg) |
+| `fleet-10.jpg` | Ford Fiesta | Damian B Oh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ford_Fiesta_ST_Line_B479_Chrome_Blue_(1).jpg) |
+| `fleet-11.jpg` | Hyundai Elantra | Damian B Oh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hyundai_Avante_2.0_Inspiration_CN8_Goyo_Copper_Pearl_(5).jpg) |
+| `fleet-12.jpg` | Mitsubishi Pajero | TTTNIS | Domaine public · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_Exceed.jpg) |
+| `fleet-13.jpg` | Toyota Hiace | EurovisionNim | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2017_Toyota_HiAce_(TRH201R)_LWB_van_(2018-10-01)_01.jpg) |
+| `fleet-14.jpg` | Dacia Sandero | Alexander Migl | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dacia_Sandero_III_1X7A0382.jpg) |
+| `fleet-15.jpg` | Kia Rio | EurovisionNim | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2017_Kia_Rio_(YB)_S_5-door_hatchback_(2017-07-15)_01.jpg) |

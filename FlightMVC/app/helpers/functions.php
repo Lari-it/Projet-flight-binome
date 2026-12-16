@@ -117,6 +117,22 @@ function current_user(): ?array {
     return $user ?: null;
 }
 
+function profile_photo_url(?array $user): ?string {
+    if ($user === null || !isset($user['id'])) {
+        return null;
+    }
+
+    foreach (['jpg', 'png', 'webp'] as $extension) {
+        $relativePath = '/assets/images/profiles/user-' . (int) $user['id'] . '.' . $extension;
+        $filePath = __DIR__ . '/../../public' . $relativePath;
+        if (is_file($filePath)) {
+            return $relativePath . '?v=' . (int) filemtime($filePath);
+        }
+    }
+
+    return null;
+}
+
 /**
  * Check if user has role
  */

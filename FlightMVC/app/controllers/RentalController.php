@@ -117,64 +117,14 @@ class RentalController {
 
         $lines = $this->rentalModel->getLines($id);
         $statusHistory = $this->rentalModel->getStatusHistory($id);
-        
-        $content = '<h1>Détail Contrat #' . $rental['id'] . '</h1>';
-        $content .= '<p><strong>Client:</strong> ' . e($rental['last_name']) . ' ' . e($rental['first_name']) . '</p>';
-        $content .= '<p><strong>Téléphone:</strong> ' . e($rental['phone']) . '</p>';
-        $content .= '<p><strong>Email:</strong> ' . e($rental['email'] ?? '-') . '</p>';
-        $content .= '<p><strong>Dates:</strong> ' . format_date($rental['start_date']) . ' - ' . format_date($rental['end_date']) . '</p>';
-        $content .= '<p><strong>Statut:</strong> ' . e($rental['status']) . '</p>';
-        $content .= '<p><strong>Total:</strong> ' . format_money($rental['total']) . '</p>';
-        $content .= '<p><strong>Employé:</strong> ' . e($rental['user_name']) . '</p>';
-        $content .= '<p><a href="/rentals">Retour à la liste</a></p>';
-        
-        if ($rental['status'] === 'ongoing') {
-            if (can('rentals.edit_all') || (can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
-                $content .= ' <a href="/rentals/' . $id . '/edit">Modifier</a>';
-                $content .= ' <a href="/rentals/' . $id . '/finish">Clôturer</a>';
-                $content .= ' <a href="/rentals/' . $id . '/cancel">Annuler</a>';
-            }
-        }
-        
-        if (can('rentals.delete')) {
-            $content .= ' <a href="/rentals/' . $id . '/delete">Supprimer</a>';
-        }
-        
-        $content .= '<h2>Véhicules</h2>';
-        $content .= '<table border="1" cellpadding="5">';
-        $content .= '<tr><th>Plaque</th><th>Marque/Modèle</th><th>Jours</th><th>Prix appliqué</th><th>Sous-total</th></tr>';
-        
-        foreach ($lines as $line) {
-            $subtotal = $line['days'] * $line['applied_daily_price'];
-            $content .= '<tr>';
-            $content .= '<td>' . e($line['plate']) . '</td>';
-            $content .= '<td>' . e($line['brand']) . ' ' . e($line['model']) . '</td>';
-            $content .= '<td>' . $line['days'] . '</td>';
-            $content .= '<td>' . format_money($line['applied_daily_price']) . '</td>';
-            $content .= '<td>' . format_money($subtotal) . '</td>';
-            $content .= '</tr>';
-        }
-        
-        $content .= '</table>';
+        $roleLabels = ['user' => 'Agent', 'manager' => 'Gestionnaire', 'admin' => 'Administrateur'];
+        $statusLabels = ['ongoing' => 'En cours', 'finished' => 'Terminé', 'cancelled' => 'Annulé'];
+        $canManageRental = $rental['status'] === 'ongoing'
+            && (can('rentals.edit_all') || (can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id'])));
 
-        // Status history
-        if (!empty($statusHistory)) {
-            $content .= '<h2>Historique des changements de statut</h2>';
-            $content .= '<table border="1" cellpadding="5">';
-            $content .= '<tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr>';
-
-            foreach ($statusHistory as $history) {
-                $content .= '<tr>';
-                $content .= '<td>' . e($history['changed_at']) . '</td>';
-                $content .= '<td>' . e($history['old_status'] ?? '-') . '</td>';
-                $content .= '<td>' . e($history['new_status']) . '</td>';
-                $content .= '<td>' . e($history['user_name']) . '</td>';
-                $content .= '</tr>';
-            }
-
-            $content .= '</table>';
-        }
-
+        ob_start();
+        require __DIR__ . '/../views/rentals/show.php';
+        $content = ob_get_clean();
         require __DIR__ . '/../views/layout.php';
     }
     

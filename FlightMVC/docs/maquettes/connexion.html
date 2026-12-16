@@ -3,85 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Rental - Connexion</title>
+    <meta name="theme-color" content="#f7f9fa">
+    <title>Connexion - Car Rental</title>
+    <link rel="stylesheet" href="../../public/assets/css/app.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        
-        .container { width: 100%; max-width: 400px; padding: 48px; }
-        
-        .logo { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 8px; margin-bottom: 48px; justify-content: center; }
-        .logo svg { width: 32px; height: 32px; }
-        
-        h1 { font-size: 32px; margin-bottom: 8px; text-align: center; }
-        .subtitle { color: #b0b0b0; text-align: center; margin-bottom: 32px; }
-        
-        .form-group { margin-bottom: 24px; }
-        label { display: block; margin-bottom: 8px; color: #b0b0b0; font-size: 14px; }
-        input {
-            width: 100%;
-            padding: 12px 16px;
-            background: #2a2a2a;
-            border: 1px solid #3a3a3a;
-            border-radius: 8px;
-            color: #fff;
-            font-size: 16px;
+        .login-mockup {
+            position: relative;
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            overflow: hidden;
+            padding: 32px 16px;
+            background:
+                radial-gradient(ellipse at 12% 10%, rgba(161, 239, 255, .28), transparent 34rem),
+                var(--md-sys-color-background);
         }
-        input:focus { outline: none; border-color: #ff6b35; }
-        input::placeholder { color: #666; }
-        
-        .btn-primary {
-            width: 100%;
-            padding: 14px;
-            background: #ff6b35;
-            border: none;
-            border-radius: 8px;
-            color: #fff;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
+
+        .login-mockup::before,
+        .login-mockup::after {
+            position: absolute;
+            z-index: 0;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(0, 104, 116, .12);
+            border-radius: 50%;
+            content: "";
+            pointer-events: none;
         }
-        .btn-primary:hover { background: #e55a2b; }
-        
-        .links { text-align: center; margin-top: 24px; }
-        .links a { color: #b0b0b0; text-decoration: none; font-size: 14px; }
-        .links a:hover { color: #fff; }
-        
-        .error { color: #dc3545; font-size: 14px; margin-top: 4px; display: none; }
-        .error.show { display: block; }
+
+        .login-mockup::before {
+            top: -112px;
+            right: -72px;
+            box-shadow: 0 0 0 28px rgba(0, 104, 116, .025), 0 0 0 58px rgba(0, 104, 116, .02);
+        }
+
+        .login-mockup::after {
+            bottom: -156px;
+            left: -96px;
+            width: 300px;
+            height: 300px;
+            box-shadow: 0 0 0 30px rgba(0, 104, 116, .025);
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: min(100%, 440px);
+            padding: 32px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: 24px;
+            background: var(--md-sys-color-surface-container-lowest);
+            box-shadow: 0 12px 36px rgba(25, 28, 29, .08);
+        }
+
+        .login-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            color: var(--md-sys-color-on-surface);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            font-size: 16px;
+            letter-spacing: -.04em;
+        }
+
+        .brand-light {
+            color: var(--md-sys-color-primary);
+        }
+
+        .login-heading {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .login-heading h1 {
+            margin-bottom: 6px;
+            font-size: clamp(28px, 6vw, 32px);
+            letter-spacing: -.035em;
+        }
+
+        .login-heading p {
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .login-form {
+            padding: 24px;
+            border: 1px solid rgba(64, 72, 74, .12);
+            border-radius: 18px;
+            background: var(--md-sys-color-surface-container-low);
+        }
+
+        .login-form label {
+            color: var(--md-sys-color-on-surface);
+            font-weight: 500;
+        }
+
+        .login-form input[type="email"],
+        .login-form input[type="password"] {
+            border: 1px solid var(--md-sys-color-outline-variant);
+            background: var(--md-sys-color-surface-container-lowest);
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .login-form input[type="email"]:focus,
+        .login-form input[type="password"]:focus {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 3px rgba(0, 104, 116, .14);
+        }
+
+        .login-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 20px;
+        }
+
+        .login-options .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .login-options input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--md-sys-color-primary);
+        }
+
+        .login-mockup a {
+            color: var(--md-sys-color-primary);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-mockup a:hover {
+            text-decoration: underline;
+        }
+
+        .login-submit {
+            width: 100%;
+            min-height: 50px;
+            border-radius: 14px;
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            font-weight: 600;
+        }
+
+        .login-submit:hover {
+            background: #004f58;
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .login-footer a {
+            margin-left: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 24px 18px;
+                border-radius: 20px;
+            }
+
+            .login-form {
+                padding: 20px 16px;
+            }
+
+            .login-options {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="white">
-                <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
-            </svg>
-            Car Rental
-        </div>
-        
-        <h1>Connexion</h1>
-        <p class="subtitle">Accédez à votre espace</p>
-        
-        <form>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="votre@email.com" required>
-                <div class="error">Email ou mot de passe incorrect</div>
+    <main class="login-mockup">
+        <section class="login-card" aria-labelledby="login-title">
+            <a class="login-brand" href="/" aria-label="Car Rental, accueil">
+                <span class="brand-mark" aria-hidden="true">CR</span>
+                <span>Car<span class="brand-light">Rental</span></span>
+            </a>
+
+            <div class="login-heading">
+                <h1 id="login-title">Bienvenue</h1>
+                <p>Connectez-vous à votre espace</p>
             </div>
-            
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required>
-            </div>
-            
-            <button type="submit" class="btn-primary">Se connecter</button>
-        </form>
-        
-        <div class="links">
-            <a href="/forgot-password">Mot de passe oublié ?</a><br><br>
-            <a href="/register">Pas encore de compte ? S'inscrire</a>
-        </div>
-    </div>
+
+            <form class="login-form" method="POST" action="/login">
+                <div class="form-group">
+                    <label for="email">Adresse e-mail</label>
+                    <input type="email" id="email" name="email" autocomplete="email"
+                           placeholder="votre@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password"
+                           autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+
+                <div class="login-options">
+                    <label class="remember-label" for="remember">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span>Se souvenir de moi</span>
+                    </label>
+                    <a href="/forgot-password">Mot de passe oublié ?</a>
+                </div>
+
+                <button class="btn btn-primary login-submit" type="submit">Se connecter</button>
+            </form>
+
+            <p class="login-footer">
+                Pas encore de compte ?
+                <a href="/register">Créer un compte</a>
+            </p>
+        </section>
+    </main>
 </body>
 </html>

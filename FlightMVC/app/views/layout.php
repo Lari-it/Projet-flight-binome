@@ -72,7 +72,13 @@ $isActive = static function (string $href) use ($requestPath): bool {
                 </a>
 
                 <div class="sidebar-user">
-                    <span class="user-avatar"><?= e(strtoupper(substr($user['name'], 0, 1))) ?></span>
+                    <span class="user-avatar">
+                        <?php if (($photoUrl = profile_photo_url($user)) !== null): ?>
+                            <img src="<?= e($photoUrl) ?>" alt="">
+                        <?php else: ?>
+                            <?= e(strtoupper(substr($user['name'], 0, 1))) ?>
+                        <?php endif; ?>
+                    </span>
                     <span class="sidebar-user-copy">
                         <strong><?= e($user['name']) ?></strong>
                         <small><?= e(ucfirst($user['role'])) ?></small>
@@ -97,7 +103,13 @@ $isActive = static function (string $href) use ($requestPath): bool {
                         <strong>Bonjour, <?= e(explode(' ', trim($user['name']))[0]) ?></strong>
                     </div>
                     <a class="topbar-profile" href="/profile" aria-label="Ouvrir mon profil">
-                        <span class="user-avatar"><?= e(strtoupper(substr($user['name'], 0, 1))) ?></span>
+                        <span class="user-avatar">
+                            <?php if (($photoUrl = profile_photo_url($user)) !== null): ?>
+                                <img src="<?= e($photoUrl) ?>" alt="">
+                            <?php else: ?>
+                                <?= e(strtoupper(substr($user['name'], 0, 1))) ?>
+                            <?php endif; ?>
+                        </span>
                     </a>
                 </header>
 
