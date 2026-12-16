@@ -110,7 +110,7 @@ class RentalController {
         
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -182,7 +182,7 @@ class RentalController {
         AuthMiddleware::check();
         
         if (!can('rentals.create')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -276,7 +276,9 @@ class RentalController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Nouveau Contrat</h1>';
         $content .= '<form method="POST" action="/rentals" data-save-form data-rental-form>';
@@ -314,7 +316,7 @@ class RentalController {
         
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -326,7 +328,7 @@ class RentalController {
         }
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -408,7 +410,9 @@ class RentalController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Modifier Contrat #' . $rental['id'] . '</h1>';
         $content .= '<form method="POST" action="/rentals/' . $id . '">';
@@ -449,7 +453,7 @@ class RentalController {
         
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -461,7 +465,7 @@ class RentalController {
         }
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -500,7 +504,7 @@ class RentalController {
         
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -512,7 +516,7 @@ class RentalController {
         }
         
         if (!can('rentals.edit_all') && !(can('rentals.edit_own') && $this->rentalModel->isOwner($id, current_user()['id']))) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -550,14 +554,14 @@ class RentalController {
         AuthMiddleware::check();
         
         if (!can('rentals.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $rental = $this->rentalModel->find($id);
         if ($rental === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -577,7 +581,7 @@ class RentalController {
         AuthMiddleware::check();
         
         if (!can('rentals.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }

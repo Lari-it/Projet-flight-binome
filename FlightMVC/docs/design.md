@@ -1,4 +1,4 @@
-# Design System - Car Rental
+# Design System Material 3 - Car Rental
 
 > Documentation du design system pour l'application de location de véhicules
 > Projet FlightMVC - ITUniversity - Décembre 2026
@@ -79,52 +79,45 @@
 
 ---
 
-## 4. Charte graphique
+## 4. Charte graphique Material Design 3
 
-### Palette de couleurs
+L'interface reprend les rôles de couleur, l'échelle typographique, les surfaces tonales, les formes et les états des composants Material Design 3. La feuille de style est personnalisée et n'ajoute pas de dépendance CSS externe.
 
-#### Couleurs principales
-- **Background primaire** : `#020C10` (Noir profond)
-- **Background secondaire** : `#032A35` (Bleu nuit sombre)
-- **Background tertiaire** : `#14677D` (Bleu cyan)
-- **Bordure** : `#55A9C0` (Cyan clair)
+### Rôles de couleur
 
-#### Dégradé rouge (accent principal)
-- **Dégradé** : `linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%)`
-- **Rouge solide** : `#dc2626`
-- **Rouge clair** : `#f87171`
-- **Rouge sombre** : `#7f1d1d`
-- **Rouge accent** : `#ef4444`
+| Rôle | Valeur | Utilisation |
+|---|---|---|
+| Primary | `#006874` | Actions principales, liens et éléments actifs |
+| On primary | `#ffffff` | Texte et icônes sur une action principale |
+| Primary container | `#a1efff` | Surfaces de sélection et illustrations |
+| On primary container | `#001f24` | Contenu sur le conteneur primary |
+| Secondary | `#4a6267` | Actions et repères secondaires |
+| Secondary container | `#cde7ec` | Navigation active et états sélectionnés |
+| Background / surface | `#f7f9fa` | Fond global de l'application |
+| Surface container | `#eceeef` | Surfaces de tableau, navigation et contenus groupés |
+| On surface | `#191c1d` | Texte principal |
+| On surface variant | `#40484a` | Texte secondaire et libellés |
+| Outline | `#70787a` | Contours des champs |
+| Outline variant | `#c0c8ca` | Séparateurs et contours discrets |
+| Error | `#ba1a1a` | Erreurs et actions destructives |
 
-#### Couleurs de texte
-- **Texte primaire** : `#ffffff` (Blanc)
-- **Texte secondaire** : `#e5e5e5` (Gris clair)
-- **Texte muted** : `#a3a3a3` (Gris moyen)
-- **Texte rouge** : `#fca5a5` (Rouge clair pour liens)
-
-#### Couleurs d'état
-- **Succès** : `#22c55e` (Vert)
-- **Erreur** : `#ef4444` (Rouge)
-- **Info** : `#3b82f6` (Bleu)
-- **Avertissement** : `#f59e0b` (Orange)
-- **Accent** : `#55A9C0` (Cyan)
+Les couleurs d'état sont définies par les rôles `--md-sys-color-success`, `--md-sys-color-warning` et `--md-sys-color-info`. Le mode de contraste renforcé remplace les rôles de surface et de contenu sans changer la structure de l'interface.
 
 ### Typographie
-- **Famille** : Poppins (Google Fonts)
-- **Fallback** : -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif
-- **Hiérarchie** :
-  - H1 : 56px, extrabold (800)
-  - H2 : 42px, bold (700)
-  - H3 : 32px, bold (700)
-  - H4 : 24px, bold (700)
-  - Corps : 18px, regular (400)
-  - Small : 16px, medium (500)
-  - XS : 14px, medium (500)
+- **Famille** : Roboto, puis polices système sans sérif (aucune requête de police externe)
+- **Display / titre principal** : 36px
+- **Titre de section** : 32px
+- **Sous-titre** : 28px
+- **Titre compact** : 24px
+- **Corps** : 16px
+- **Libellé** : 14px
+- **Légende** : 12px
+- **Graisses** : 400 (normal), 500 (moyen), 700 (fort)
 
 ### Logo
 - **Type** : SVG personnalisé (voiture stylisée)
-- **Couleur** : Dégradé rouge avec bordure cyan
-- **Style** : Moderne, dynamique avec lignes de vitesse
+- **Couleur** : Primary et primary-container
+- **Style** : Icône simple, sans dégradé ni effet lumineux
 
 ### Ton éditorial
 - **Langue** : Français
@@ -157,14 +150,12 @@
   - Tablet : 768px - 1024px (2 colonnes)
   - Desktop : > 1024px (3-4 colonnes)
 
-### Hiérarchie typographique
-1. **H1** (56px) : Titres de page principale
-2. **H2** (42px) : Titres de section
-3. **H3** (32px) : Sous-titres
-4. **H4** (24px) : Titres de carte
-5. **Corps** (18px) : Texte de contenu
-6. **Small** (16px) : Labels, boutons
-7. **XS** (14px) : Légendes, messages d'erreur
+### Formes et élévation
+- **Petit** : 4px pour les champs
+- **Moyen** : 12px pour les contrôles et les alertes
+- **Grand** : 16px pour les cartes et panneaux
+- **Extra large** : 20px pour les boutons en forme de pilule
+- **Élévation** : ombres discrètes; les surfaces tonales assurent l'essentiel de la hiérarchie
 
 ---
 
@@ -178,10 +169,10 @@
 **Source** : WCAG 2.1 Success Criterion 1.4.3 (Contrast) - https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html
 
 ### Vérification des contrastes dans ce design
-- Texte blanc (#ffffff) sur fond noir (#020C10) : Ratio ~21:1 ✓
-- Texte gris clair (#e5e5e5) sur fond bleu nuit (#032A35) : Ratio ~12:1 ✓
-- Texte rouge clair (#fca5a5) sur fond noir (#020C10) : Ratio ~8:1 ✓
-- Cyan (#55A9C0) sur fond noir (#020C10) : Ratio ~7:1 ✓
+- Texte principal (#191c1d) sur surface (#f7f9fa) : ratio supérieur à 15:1
+- Texte secondaire (#40484a) sur surface (#f7f9fa) : ratio supérieur à 8:1
+- Texte sur action primary (#ffffff sur #006874) : ratio supérieur à 6:1
+- Contenu de primary-container (#001f24 sur #a1efff) : ratio supérieur à 10:1
 
 ### Taille minimale des zones tactiles
 - **Taille minimale recommandée** : 44x44 pixels
@@ -190,8 +181,8 @@
 **Source** : WCAG 2.1 Success Criterion 2.5.5 (Target Size) - https://www.w3.org/WAI/WCAG21/Understanding/target-size.html
 
 **Implémentation** :
-- Boutons de navigation : 52x52px
-- Boutons d'action : padding minimum 16px vertical, 32px horizontal
+- Boutons de navigation : 48x48px
+- Boutons d'action : hauteur minimale de 40px, padding horizontal de 24px
 - Lien de skip-to-content : 16px vertical, 32px horizontal
 
 ### Autres mesures d'accessibilité
@@ -218,63 +209,56 @@ Ces maquettes servent de référence pour l'implémentation finale.
 
 ---
 
-## 8. États des composants
+## 8. États des composants Material 3
 
 ### Boutons
-- **Normal** : Fond transparent, bordure cyan, texte cyan
-- **Survol** : Fond dégradé rouge, texte blanc, ombre rouge
-- **Focus** : Outline cyan 3px
-- **Actif** : Fond dégradé rouge, texte blanc
-- **Désactivé** : Opacité 0.5, curseur not-allowed
-- **Chargement** : Spinner animé, texte "Chargement..."
+- **Normal** : Bouton principal rempli en primary; action secondaire sans remplissage
+- **Survol** : Teinte de surface, sans déplacement ni dégradé
+- **Focus** : Anneau visible avec la couleur primary
+- **Désactivé** : Couleurs de contenu et de surface désactivées
+- **Chargement** : Indicateur circulaire et texte « Chargement... »
 
 ### Champs de formulaire
-- **Normal** : Fond bleu nuit, bordure cyan clair transparente
-- **Survol** : Bordure cyan, fond bleu cyan
-- **Focus** : Bordure cyan, ombre cyan 4px, fond bleu cyan
-- **Erreur** : Bordure rouge, ombre rouge 4px
-- **Désactivé** : Opacité 0.5, curseur not-allowed
+- **Normal** : Surface claire, contour outline, hauteur minimale de 56px
+- **Survol** : Contour renforcé
+- **Focus** : Contour primary de 2px
+- **Erreur** : Contour et message d'erreur avec le rôle error
+- **Désactivé** : Contrôle non interactif avec contenu atténué
 
 ### Badges de statut
-- **Success** : Fond vert transparent, bordure verte, texte vert
-- **Error** : Fond rouge transparent, bordure rouge, texte rouge
-- **Warning** : Fond orange transparent, bordure orange, texte orange
-- **Info** : Fond bleu transparent, bordure bleue, texte bleu
+- **Success, Error, Warning, Info** : Conteneur tonal avec texte contrasté correspondant à l'état
 
 ### Alertes
-- **Success** : Bordure gauche verte, texte vert
-- **Error** : Bordure gauche rouge, texte rouge
-- **Warning** : Bordure gauche orange, texte orange
-- **Info** : Bordure gauche bleue, texte bleu
-- Bouton de fermeture avec hover opacity
+- **Success, Error, Warning, Info** : Surface discrète, bordure latérale et texte de la couleur d'état
 
 ### Navigation
-- **Normal** : Fond bleu nuit, bordure cyan clair, texte gris
-- **Survol** : Translation Y -3px, ombre rouge, fond dégradé rouge
-- **Actif** : Fond dégradé rouge, bordure cyan, ombre rouge
-- **Focus** : Outline cyan 3px
+- **Employé connecté** : Barre latérale persistante avec libellés, regroupement des liens et profil en pied de menu
+- **Visiteur** : Barre supérieure avec liens d'accès et création de compte
+- **Survol** : Surface tonale, sans déplacement
+- **Actif** : Conteneur secondary tonal sur la barre latérale
+- **Focus** : Anneau visible, compatible avec la navigation clavier
 
 ---
 
 ## 9. Responsive
 
-### Mobile (< 768px)
-- Menu repliable (hamburger menu)
+### Mobile (≤ 768px)
+- La barre latérale devient un tiroir ouvert depuis la barre supérieure
+- La navigation visiteur devient un menu déroulant
 - Tableaux défilants horizontalement
 - Grid 1 colonne
-- Bottom tab bar pour navigation principale
 - Padding réduit
 - Taille de police adaptée
 
-### Tablet (768px - 1024px)
+### Tablet (769px - 1000px)
 - Grid 2 colonnes
-- Menu desktop
+- Barre latérale compacte
 - Tableaux avec scroll horizontal si nécessaire
 
-### Desktop (> 1024px)
+### Desktop (> 1000px)
 - Grid 3-4 colonnes
-- Menu desktop complet
-- Bottom tab bar masquée
+- Barre latérale complète et barre supérieure fixe
+- Zone de travail centrée dans l'espace restant
 
 ---
 
@@ -283,7 +267,7 @@ Ces maquettes servent de référence pour l'implémentation finale.
 ### Fonctionnalités JS (`public/assets/js/app.js`)
 - Désactivation du bouton submit après le premier clic (anti double envoi)
 - Fermeture des alertes
-- Menu mobile toggle
+- Menu mobile tiroir avec fermeture par sélection, clic extérieur ou touche Échap
 - Validation côté client (optionnelle, la validation serveur est obligatoire)
 
 ---
@@ -309,13 +293,12 @@ Ces maquettes servent de référence pour l'implémentation finale.
   - Maintenance simplifiée pour un projet de cette taille
   - Variables CSS facilitent les thèmes et la maintenance
 
-### Police Poppins
-- **Choix** : Google Fonts Poppins
+### Police système Roboto
+- **Choix** : Roboto avec fallback sans sérif du système
 - **Justification** :
-  - Moderne et lisible
-  - Plusieurs weights disponibles
-  - Bon support des caractères accentués (français)
-  - Performance acceptable via Google Fonts
+  - Cohérence avec Material Design 3
+  - Pas de téléchargement de police tiers
+  - Rendu local rapide et prise en charge des caractères français
 
 ### Icônes SVG inline
 - **Choix** : SVG inline dans le HTML

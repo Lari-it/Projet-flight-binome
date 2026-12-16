@@ -145,6 +145,7 @@ class AuthController {
     }
     
     public function logout(): void {
+        CsrfMiddleware::check();
         session_destroy();
         session_start();
         flash('success', 'Vous avez été déconnecté.');

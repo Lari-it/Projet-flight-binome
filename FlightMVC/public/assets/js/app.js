@@ -1,6 +1,5 @@
 /**
  * Car Rental - Main JavaScript
- * Minimalist Design
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -13,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(10, 10, 10, 0.8);
+        background: rgba(25, 28, 29, 0.32);
         display: none;
         justify-content: center;
         align-items: center;
@@ -22,19 +21,10 @@ document.addEventListener('DOMContentLoaded', function() {
         gap: 16px;
     `;
     loadingOverlay.innerHTML = `
-        <div style="width: 48px; height: 48px; border: 3px solid rgba(255, 107, 53, 0.3); border-top-color: #ff6b35; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
-        <span style="color: #fff; font-size: 14px;">Chargement...</span>
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <span>Chargement...</span>
     `;
     document.body.appendChild(loadingOverlay);
-    
-    // Ajouter l'animation de spin
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    `;
-    document.head.appendChild(style);
     
     // Anti double envoi sur les formulaires
     const forms = document.querySelectorAll('form');
@@ -72,12 +62,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Menu mobile toggle
     const menuToggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('.nav-bar');
+    const nav = menuToggle
+        ? document.getElementById(menuToggle.getAttribute('aria-controls'))
+        : null;
+    const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
     
     if (menuToggle && nav) {
         menuToggle.addEventListener('click', function() {
             const isOpen = nav.classList.toggle('mobile-open');
             this.setAttribute('aria-expanded', isOpen);
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.toggle('mobile-visible', isOpen);
+            }
         });
         
         menuToggle.addEventListener('keydown', function(e) {
@@ -92,14 +88,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', function() {
-            if (window.innerWidth < 768 && nav) {
+            if (window.innerWidth <= 768 && nav) {
                 nav.classList.remove('mobile-open');
                 if (menuToggle) {
                     menuToggle.setAttribute('aria-expanded', 'false');
                 }
+                if (sidebarBackdrop) {
+                    sidebarBackdrop.classList.remove('mobile-visible');
+                }
             }
         });
     });
+
+    if (sidebarBackdrop && nav && menuToggle) {
+        sidebarBackdrop.addEventListener('click', function() {
+            nav.classList.remove('mobile-open');
+            sidebarBackdrop.classList.remove('mobile-visible');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.focus();
+        });
+    }
     
     // Close menu on Escape key
     document.addEventListener('keydown', function(e) {
@@ -108,6 +116,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (menuToggle) {
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuToggle.focus();
+            }
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.remove('mobile-visible');
             }
         }
     });
@@ -226,42 +237,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // Indicateur de connexion (hors ligne / en ligne)
     const onlineIndicator = document.createElement('div');
     onlineIndicator.id = 'online-indicator';
-    onlineIndicator.style.cssText = `
-        position: fixed;
-        top: 80px;
-        right: 20px;
-        padding: 12px 16px;
-        background: #28a745;
-        color: white;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        z-index: 9998;
-        display: none;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-    `;
+    onlineIndicator.className = 'alert alert-success network-status';
     onlineIndicator.innerHTML = '✓ Connexion rétablie';
     document.body.appendChild(onlineIndicator);
 
     // Indicateur hors ligne
     const offlineIndicator = document.createElement('div');
     offlineIndicator.id = 'offline-indicator';
-    offlineIndicator.style.cssText = `
-        position: fixed;
-        top: 80px;
-        right: 20px;
-        padding: 12px 16px;
-        background: #dc3545;
-        color: white;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        z-index: 9998;
-        display: none;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-    `;
+    offlineIndicator.className = 'alert alert-error network-status';
     offlineIndicator.innerHTML = '⚠ Hors ligne - Vérifiez votre connexion';
     document.body.appendChild(offlineIndicator);
 
@@ -406,12 +389,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [{
                     label: 'Chiffre d\'affaires (Ar)',
                     data: revenues,
-                    borderColor: '#55A9C0',
-                    backgroundColor: 'rgba(85, 169, 192, 0.2)',
+                    borderColor: '#006874',
+                    backgroundColor: 'rgba(0, 104, 116, 0.16)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointBackgroundColor: '#55A9C0',
+                    pointBackgroundColor: '#006874',
                     pointBorderColor: '#fff',
                     pointBorderWidth: 2,
                     pointRadius: 6,
@@ -425,18 +408,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     legend: {
                         display: true,
                         labels: {
-                            color: '#e5e5e5',
+                            color: '#40484a',
                             font: {
                                 size: 14,
-                                family: 'Poppins'
+                                family: 'Roboto'
                             }
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(2, 12, 16, 0.9)',
-                        titleColor: '#55A9C0',
-                        bodyColor: '#e5e5e5',
-                        borderColor: '#55A9C0',
+                        backgroundColor: '#eceeef',
+                        titleColor: '#191c1d',
+                        bodyColor: '#40484a',
+                        borderColor: '#c0c8ca',
                         borderWidth: 1,
                         padding: 12,
                         displayColors: false,
@@ -452,10 +435,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     y: {
                         beginAtZero: true,
                         grid: {
-                            color: 'rgba(85, 169, 192, 0.1)'
+                            color: 'rgba(64, 72, 74, 0.12)'
                         },
                         ticks: {
-                            color: '#a3a3a3',
+                            color: '#596164',
                             callback: function(value) {
                                 return new Intl.NumberFormat('fr-MG', {
                                     notation: 'compact',
@@ -466,10 +449,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     x: {
                         grid: {
-                            color: 'rgba(85, 169, 192, 0.1)'
+                            color: 'rgba(64, 72, 74, 0.12)'
                         },
                         ticks: {
-                            color: '#a3a3a3'
+                            color: '#596164'
                         }
                     }
                 }

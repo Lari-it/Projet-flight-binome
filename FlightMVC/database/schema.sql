@@ -91,6 +91,23 @@ CREATE TABLE password_reset (
   used_at TEXT
 );
 
+CREATE TABLE email_verification (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT
+);
+
+CREATE TABLE email_change_request (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+  new_email TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT
+);
+
 CREATE TABLE rental_status_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   rental_id INTEGER NOT NULL REFERENCES rental(id) ON DELETE CASCADE,

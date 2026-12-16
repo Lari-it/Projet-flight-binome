@@ -21,6 +21,28 @@ Flight::route('GET /api', function () {
     ]);
 });
 
+// Version entry points are linked by the API catalogue.
+Flight::route('GET /api/v1', function () {
+    Flight::response()->header('X-API-Version', '1');
+    Flight::response()->header('Deprecation', 'true');
+    Flight::response()->header('Sunset', 'Wed, 30 Jun 2027 23:59:59 GMT');
+    Flight::response()->header('Link', '</api/v2>; rel="successor-version"');
+    Flight::json([
+        'version' => 'v1',
+        'etat' => 'dépréciée',
+        'ressources' => ['/api/v1/rentals']
+    ]);
+});
+
+Flight::route('GET /api/v2', function () {
+    Flight::response()->header('X-API-Version', '2');
+    Flight::json([
+        'version' => 'v2',
+        'etat' => 'stable',
+        'ressources' => ['/api/v2/rentals']
+    ]);
+});
+
 // API v1 routes
 Flight::group('/api/v1', function () {
     Flight::route('GET /rentals',      [RentalControllerV1::class, 'lister']);

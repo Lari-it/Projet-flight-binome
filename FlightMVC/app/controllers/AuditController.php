@@ -12,7 +12,7 @@ class AuditController {
         AuthMiddleware::check();
         
         if (!can('audit')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }

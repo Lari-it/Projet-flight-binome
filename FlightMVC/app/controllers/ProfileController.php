@@ -104,15 +104,15 @@ class ProfileController {
 
         // Email verification status
         if ($isEmailVerified) {
-            $content .= '<div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 20px;">';
+            $content .= '<div class="alert alert-success">';
             $content .= '✓ Votre adresse email est vérifiée.';
             $content .= '</div>';
         } else {
-            $content .= '<div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 5px; margin-bottom: 20px;">';
+            $content .= '<div class="alert alert-warning">';
             $content .= '⚠ Votre adresse email n\'est pas encore vérifiée. ';
             $content .= '<form method="POST" action="/resend-verification" style="display: inline;">';
             $content .= csrf_field();
-            $content .= '<button type="submit" style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Renvoyer le lien</button>';
+            $content .= '<button type="submit" class="btn btn-primary">Renvoyer le lien</button>';
             $content .= '</form>';
             $content .= '</div>';
         }
@@ -216,7 +216,7 @@ class ProfileController {
         $stmt->execute([$userId, $tokenHash]);
         $request = $stmt->fetch();
 
-        if ($request === null) {
+        if ($request === false) {
             flash('error', 'Ce lien de confirmation est invalide ou a expiré.');
             redirect('/profile');
             return;

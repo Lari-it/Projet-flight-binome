@@ -8,9 +8,9 @@ class ApiVersionMiddleware
         $url = Flight::request()->url;
         $version = null;
 
-        if (str_starts_with($url, '/api/v1')) {
+        if ($url === '/api/v1' || str_starts_with($url, '/api/v1/')) {
             $version = '1';
-        } elseif (str_starts_with($url, '/api/v2')) {
+        } elseif ($url === '/api/v2' || str_starts_with($url, '/api/v2/')) {
             $version = '2';
         }
 

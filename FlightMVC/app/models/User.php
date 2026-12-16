@@ -78,7 +78,7 @@ class User {
         $stmt = $this->db->prepare('SELECT email_verified_at FROM user WHERE id = ?');
         $stmt->execute([$id]);
         $result = $stmt->fetch();
-        return $result !== null && $result['email_verified_at'] !== null;
+        return $result !== false && $result['email_verified_at'] !== null;
     }
 
     public function findByVerificationToken(string $token): ?array {

@@ -51,7 +51,7 @@ class AgencyController {
         AuthMiddleware::check();
         
         if (!can('agencies.create')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -91,7 +91,9 @@ class AgencyController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Nouvelle Agence</h1>';
         $content .= '<form method="POST" action="/agencies">';
@@ -111,14 +113,14 @@ class AgencyController {
         AuthMiddleware::check();
         
         if (!can('agencies.edit')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $agency = $this->agencyModel->find($id);
         if ($agency === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -158,7 +160,9 @@ class AgencyController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Modifier Agence</h1>';
         $content .= '<form method="POST" action="/agencies/' . $id . '">';
@@ -178,14 +182,14 @@ class AgencyController {
         AuthMiddleware::check();
         
         if (!can('agencies.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $agency = $this->agencyModel->find($id);
         if ($agency === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -196,7 +200,7 @@ class AgencyController {
         $content .= '<p>Êtes-vous sûr de vouloir supprimer l\'agence <strong>' . e($agency['name']) . '</strong> (' . e($agency['city']) . ') ?</p>';
         
         if ($hasVehicles) {
-            $content .= '<p style="color: red;"><strong>Attention:</strong> Des véhicules sont rattachés à cette agence. La suppression est refusée.</p>';
+            $content .= '<p class="alert alert-error"><strong>Attention:</strong> Des véhicules sont rattachés à cette agence. La suppression est refusée.</p>';
             $content .= '<p><a href="/agencies">Retour</a></p>';
         } else {
             $content .= '<form method="POST" action="/agencies/' . $id . '/delete">';
@@ -213,7 +217,7 @@ class AgencyController {
         AuthMiddleware::check();
         
         if (!can('agencies.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -222,7 +226,7 @@ class AgencyController {
         
         $agency = $this->agencyModel->find($id);
         if ($agency === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }

@@ -81,7 +81,7 @@ class ClientController {
         
         $customer = $this->customerModel->find($id);
         if ($customer === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -125,7 +125,7 @@ class ClientController {
         AuthMiddleware::check();
         
         if (!can('clients.create')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -190,7 +190,9 @@ class ClientController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Nouveau Client</h1>';
         $content .= '<form method="POST" action="/clients">';
@@ -212,14 +214,14 @@ class ClientController {
         AuthMiddleware::check();
         
         if (!can('clients.edit')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $customer = $this->customerModel->find($id);
         if ($customer === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -284,7 +286,9 @@ class ClientController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Modifier Client</h1>';
         $content .= '<form method="POST" action="/clients/' . $id . '" data-save-form>';
@@ -306,14 +310,14 @@ class ClientController {
         AuthMiddleware::check();
         
         if (!can('clients.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $customer = $this->customerModel->find($id);
         if ($customer === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -324,7 +328,7 @@ class ClientController {
         $content .= '<p>Êtes-vous sûr de vouloir supprimer le client <strong>' . e($customer['last_name']) . ' ' . e($customer['first_name']) . '</strong> ?</p>';
         
         if ($hasRentals) {
-            $content .= '<p style="color: red;"><strong>Attention:</strong> Ce client a des contrats de location. La suppression est refusée.</p>';
+            $content .= '<p class="alert alert-error"><strong>Attention:</strong> Ce client a des contrats de location. La suppression est refusée.</p>';
             $content .= '<p><a href="/clients/' . $id . '">Retour</a></p>';
         } else {
             $content .= '<form method="POST" action="/clients/' . $id . '/delete">';
@@ -341,7 +345,7 @@ class ClientController {
         AuthMiddleware::check();
         
         if (!can('clients.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -350,7 +354,7 @@ class ClientController {
         
         $customer = $this->customerModel->find($id);
         if ($customer === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }

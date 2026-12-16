@@ -220,7 +220,7 @@ class Rental {
         $stmt->execute([$id]);
         $rental = $stmt->fetch();
 
-        if ($rental === null) {
+        if ($rental === false) {
             return false;
         }
 
