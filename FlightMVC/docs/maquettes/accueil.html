@@ -3,137 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Rental - Accueil</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #fff; }
-        
-        /* Header */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 24px 48px;
-            background: #0a0a0a;
-        }
-        .logo { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .logo svg { width: 32px; height: 32px; }
-        nav { display: flex; gap: 32px; align-items: center; }
-        nav a { color: #b0b0b0; text-decoration: none; transition: color 0.3s; }
-        nav a:hover { color: #fff; }
-        .btn-rent {
-            border: 1px solid #fff;
-            padding: 8px 24px;
-            border-radius: 4px;
-            color: #fff;
-            text-decoration: none;
-        }
-        
-        /* Hero */
-        .hero {
-            display: flex;
-            min-height: calc(100vh - 80px);
-            padding: 48px;
-            gap: 48px;
-        }
-        .hero-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .hero-right { flex: 1; display: flex; align-items: center; justify-content: center; }
-        
-        h1 { font-size: 64px; line-height: 1.1; margin-bottom: 24px; }
-        .hero p { color: #b0b0b0; font-size: 18px; margin-bottom: 32px; max-width: 500px; }
-        
-        .hero-buttons { display: flex; gap: 16px; margin-bottom: 48px; }
-        .btn-price {
-            border: 1px solid #fff;
-            padding: 12px 32px;
-            border-radius: 4px;
-            color: #fff;
-            text-decoration: none;
-            background: transparent;
-        }
-        .btn-read {
-            background: #ff6b35;
-            padding: 12px 32px;
-            border-radius: 4px;
-            color: #fff;
-            text-decoration: none;
-            border: none;
-        }
-        
-        .social { display: flex; gap: 16px; align-items: center; }
-        .social a { color: #b0b0b0; text-decoration: none; }
-        .social span { color: #b0b0b0; }
-        
-        .hero-image {
-            position: relative;
-            width: 400px;
-            height: 500px;
-            border-radius: 24px;
-            overflow: hidden;
-            background: #1a1a1a;
-        }
-        .hero-image img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .badge {
-            position: absolute;
-            background: #ff6b35;
-            padding: 16px 24px;
-            border-radius: 8px;
-            font-weight: bold;
-        }
-        .badge-top { top: 32px; right: -32px; }
-        .badge-phone { bottom: 32px; left: -32px; }
-        .badge small { display: block; font-size: 12px; font-weight: normal; margin-top: 4px; }
-    </style>
+    <meta name="theme-color" content="#f7f9fa">
+    <title>Car Rental - Location de véhicules à Madagascar</title>
+    <link rel="stylesheet" href="../../public/assets/css/app.css">
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="white">
-                <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
-            </svg>
-            Car Rental
-        </div>
-        <nav>
-            <a href="#">Home</a>
-            <a href="#">About</a>
-            <a href="#">Location</a>
-            <a href="#">Contact</a>
-            <a href="#" class="btn-rent">RENT NOW</a>
+<body class="public-site">
+    <a href="#main-content" class="skip-to-content">Aller au contenu principal</a>
+    <header class="public-topbar" role="banner">
+        <a href="/" class="logo" aria-label="Car Rental, accueil">
+            <span class="brand-mark" aria-hidden="true">CR</span>
+            <span>Car<span class="brand-light">Rental</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="public-navigation">☰</button>
+        <nav class="nav-bar public-nav" id="public-navigation" aria-label="Navigation principale">
+            <a href="/" class="active" aria-current="page">Accueil</a>
+            <a href="/login">Connexion</a>
+            <a href="/register" class="btn btn-primary">Créer un compte</a>
         </nav>
     </header>
-    
-    <div class="hero">
-        <div class="hero-left">
-            <h1>DRIVE WITH CARE</h1>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-            <div class="hero-buttons">
-                <a href="#" class="btn-price">PRICE LIST</a>
-                <a href="#" class="btn-read">READ MORE</a>
-            </div>
-            <div class="social">
-                <a href="#">Facebook</a>
-                <a href="#">Twitter</a>
-                <a href="#">Instagram</a>
-                <span>@carrental</span>
-            </div>
+
+    <main id="main-content" class="public-main">
+        <div class="home-page public-landing">
+            <section class="landing-hero">
+                <div class="landing-copy">
+                    <span class="landing-eyebrow"><span aria-hidden="true"></span>LOCATION DE VOITURE À MADAGASCAR</span>
+                    <h1>La route vous attend.</h1>
+                    <p class="landing-lead">
+                        Une escapade, un déplacement ou un grand départ : trouvez le véhicule
+                        qui vous accompagne et prenez la route à votre rythme.
+                    </p>
+                    <div class="landing-actions">
+                        <a class="btn btn-primary" href="/register">
+                            Créer mon compte <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="landing-secondary-link" href="/login">J’ai déjà un compte</a>
+                    </div>
+                    <div class="landing-locations" aria-label="Nos agences">
+                        <span class="landing-pin" aria-hidden="true">⌖</span>
+                        <span>Antananarivo</span><i></i><span>Nosy Be</span><i></i><span>Toamasina</span>
+                    </div>
+                </div>
+
+                <div class="landing-visual">
+                    <img class="landing-photo-main" src="../../public/assets/images/madagascar-road.jpg"
+                         alt="Route qui traverse un paysage rocheux" fetchpriority="high">
+                    <div class="landing-photo-note">
+                        <span class="landing-note-icon" aria-hidden="true">↗</span>
+                        <span><strong>Votre prochain voyage</strong><small>Commence au volant</small></span>
+                    </div>
+                    <div class="landing-photo-inset">
+                        <img src="../../public/assets/images/city-car.jpg" alt="Berline prête à prendre la route" loading="lazy">
+                    </div>
+                    <span class="landing-spark landing-spark-one" aria-hidden="true">✳</span>
+                    <span class="landing-spark landing-spark-two" aria-hidden="true">✳</span>
+                </div>
+            </section>
+
+            <section class="landing-section landing-steps" aria-labelledby="landing-steps-title">
+                <div class="landing-section-heading">
+                    <span class="landing-kicker">SIMPLE COMME BONJOUR</span>
+                    <h2 id="landing-steps-title">En route, en trois étapes.</h2>
+                    <p>Tout ce qu’il faut pour organiser votre location, sans complication.</p>
+                </div>
+                <div class="landing-card-grid">
+                    <article class="landing-step-card">
+                        <span class="landing-step-number">01</span>
+                        <span class="landing-step-icon" aria-hidden="true">⌕</span>
+                        <h3>Choisissez</h3>
+                        <p>Parcourez les véhicules et trouvez celui qui convient à votre trajet.</p>
+                    </article>
+                    <article class="landing-step-card">
+                        <span class="landing-step-number">02</span>
+                        <span class="landing-step-icon" aria-hidden="true">▣</span>
+                        <h3>Organisez</h3>
+                        <p>Créez votre compte et préparez votre demande de location en quelques instants.</p>
+                    </article>
+                    <article class="landing-step-card">
+                        <span class="landing-step-number">03</span>
+                        <span class="landing-step-icon" aria-hidden="true">↗</span>
+                        <h3>Partez</h3>
+                        <p>Retrouvez votre agence et profitez de la route, en toute liberté.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="landing-journeys" aria-labelledby="landing-journeys-title">
+                <div class="landing-journeys-copy">
+                    <span class="landing-kicker">À CHACUN SON VOYAGE</span>
+                    <h2 id="landing-journeys-title">La bonne route commence par le bon véhicule.</h2>
+                    <p>Pour les trajets du quotidien comme pour les envies d’ailleurs.</p>
+                    <a class="landing-text-link" href="/register">Découvrir le service <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="landing-journey-photo">
+                    <img src="../../public/assets/images/road-trip-car.jpg"
+                         alt="Voiture sur la route au coucher du soleil" loading="lazy">
+                    <span class="landing-photo-caption">Un peu plus loin, un peu plus libre.</span>
+                </div>
+            </section>
+
+            <section class="landing-cta" aria-labelledby="landing-cta-title">
+                <div>
+                    <span class="landing-kicker">PRÊT À PARTIR ?</span>
+                    <h2 id="landing-cta-title">Votre prochaine histoire commence ici.</h2>
+                </div>
+                <a class="btn btn-primary" href="/register">Créer mon compte <span aria-hidden="true">→</span></a>
+            </section>
         </div>
-        <div class="hero-right">
-            <div class="hero-image">
-                <!-- Placeholder pour image -->
-                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#2a2a2a;">
-                    <span style="color:#666;">Image: Homme ouvrant porte voiture</span>
-                </div>
-                <div class="badge badge-top">
-                    25% OFF!
-                    <small>Limited time offer</small>
-                </div>
-                <div class="badge badge-phone">
-                    817-521-8109
-                    <small>Call us now</small>
-                </div>
-            </div>
-        </div>
-    </div>
+    </main>
+    <script src="../../public/assets/js/app.js"></script>
 </body>
 </html>

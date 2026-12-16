@@ -98,7 +98,7 @@ class Rental {
     
     public function find(int $id): ?array {
         $stmt = $this->db->prepare('
-            SELECT r.*, c.last_name, c.first_name, c.phone, c.email, u.name as user_name 
+            SELECT r.*, c.last_name, c.first_name, c.phone, c.email, c.license_number, u.name as user_name, u.role as user_role
             FROM rental r 
             JOIN customer c ON r.customer_id = c.id 
             JOIN user u ON r.user_id = u.id 
@@ -110,9 +110,11 @@ class Rental {
     
     public function getLines(int $rentalId): array {
         $stmt = $this->db->prepare('
-            SELECT rl.*, v.plate, v.brand, v.model, v.daily_price as current_daily_price
+            SELECT rl.*, v.plate, v.brand, v.model, v.daily_price as current_daily_price,
+                   a.name as agency_name, a.city as agency_city, a.address as agency_address, a.phone as agency_phone
             FROM rental_line rl
             JOIN vehicle v ON rl.vehicle_id = v.id
+            JOIN agency a ON v.agency_id = a.id
             WHERE rl.rental_id = ?
         ');
         $stmt->execute([$rentalId]);

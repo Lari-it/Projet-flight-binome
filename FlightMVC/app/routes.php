@@ -216,6 +216,9 @@ Flight::route('GET /profile', function() {
 Flight::route('POST /profile', function() {
     (new ProfileController())->index();
 });
+Flight::route('POST /profile/photo', function() {
+    (new ProfileController())->updatePhoto();
+});
 Flight::route('POST /profile/password', function() {
     (new ProfileController())->updatePassword();
 });

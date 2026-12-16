@@ -3,165 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Rental - Clients</title>
+    <meta name="theme-color" content="#f7f9fa">
+    <title>Clients - Car Rental</title>
+    <link rel="stylesheet" href="../../public/assets/css/app.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #fff; }
-        
-        /* Header */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 24px 48px;
-            background: #0a0a0a;
-            border-bottom: 1px solid #2a2a2a;
-        }
-        .logo { font-size: 24px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .logo svg { width: 32px; height: 32px; }
-        nav { display: flex; gap: 24px; align-items: center; }
-        nav a { color: #b0b0b0; text-decoration: none; font-size: 14px; }
-        nav a:hover, nav a.active { color: #fff; }
-        .user-info { display: flex; align-items: center; gap: 16px; }
-        .user-info span { color: #b0b0b0; font-size: 14px; }
-        
-        /* Main */
-        main { padding: 48px; max-width: 1400px; margin: 0 auto; }
-        
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
-        h1 { font-size: 36px; }
-        .btn-primary {
-            background: #ff6b35;
-            padding: 12px 24px;
-            border-radius: 8px;
-            color: #fff;
-            text-decoration: none;
-            font-size: 14px;
-        }
-        
-        /* Filters */
-        .filters { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-        .search-box { flex: 1; min-width: 300px; }
-        .search-box input {
-            width: 100%;
-            padding: 12px 16px;
-            background: #2a2a2a;
-            border: 1px solid #3a3a3a;
-            border-radius: 8px;
-            color: #fff;
-        }
-        .search-box input:focus { outline: none; border-color: #ff6b35; }
-        
-        /* Table */
-        .table-container { background: #1a1a1a; border-radius: 12px; overflow: hidden; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 16px; text-align: left; border-bottom: 1px solid #2a2a2a; }
-        th { background: #2a2a2a; font-weight: 600; font-size: 14px; color: #b0b0b0; }
-        th.sortable { cursor: pointer; }
-        th.sortable:hover { color: #fff; }
-        tr:hover { background: #252525; }
-        
-        .actions { display: flex; gap: 8px; }
-        .btn-action {
-            padding: 6px 12px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-size: 12px;
-        }
-        .btn-view { background: #2a2a2a; color: #fff; }
-        .btn-edit { background: #ff6b35; color: #fff; }
-        .btn-delete { background: #dc3545; color: #fff; }
-        
-        /* Pagination */
-        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; color: #b0b0b0; font-size: 14px; }
-        .pagination-links { display: flex; gap: 8px; }
-        .pagination-links a { color: #b0b0b0; text-decoration: none; padding: 8px 12px; border-radius: 4px; }
-        .pagination-links a:hover, .pagination-links a.active { background: #2a2a2a; color: #fff; }
+        .clients-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+        .app-topbar .menu-toggle { display: none; }
+        .topbar-profile { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+        .clients-heading p { margin: 0; color: #68787c; }
+        .clients-count { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: #68787c; font-size: 13px; }
+        .clients-count strong { color: #1b2c30; }
+        .client-toolbar { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; padding: 16px; border: 1px solid #e2e9ea; border-radius: 16px; background: #fff; }
+        .client-search { position: relative; flex: 1; min-width: 220px; }
+        .client-search input { padding-left: 42px; }
+        .client-search span { position: absolute; top: 50%; left: 15px; color: #68787c; transform: translateY(-50%); }
+        .client-toolbar select { width: auto; min-width: 160px; }
+        .clients-table-wrap { overflow-x: auto; border: 1px solid #e2e9ea; border-radius: 16px; background: #fff; }
+        .clients-table { width: 100%; border-collapse: collapse; }
+        .clients-table th { padding: 14px 16px; border-bottom: 1px solid #e2e9ea; color: #68787c; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+        .clients-table td { padding: 15px 16px; border-bottom: 1px solid #edf1f2; color: #35474b; font-size: 13px; vertical-align: middle; }
+        .clients-table tr:last-child td { border-bottom: 0; }
+        .clients-table tbody tr:hover { background: #f7fafa; }
+        .client-name { display: flex; align-items: center; gap: 11px; min-width: 150px; }
+        .client-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 13px; background: #e7f2f3; color: #006874; font-weight: 700; }
+        .client-name strong, .client-name small { display: block; }
+        .client-name strong { color: #1b2c30; font-size: 13px; }
+        .client-name small { margin-top: 2px; color: #68787c; font-size: 11px; }
+        .client-status { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: #e8f3e4; color: #386a20; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .client-actions { display: flex; gap: 7px; white-space: nowrap; }
+        .client-actions a { display: inline-flex; min-height: 32px; align-items: center; padding: 6px 10px; border: 1px solid #dce4e6; border-radius: 9px; color: #405459; font-size: 11px; font-weight: 600; text-decoration: none; }
+        .client-actions a:hover { border-color: #006874; color: #006874; }
+        .client-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; color: #68787c; font-size: 12px; }
+        .client-pages { display: flex; gap: 5px; }
+        .client-pages a { display: grid; min-width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #526267; text-decoration: none; }
+        .client-pages a[aria-current="page"] { background: #006874; color: #fff; }
+        @media (max-width: 900px) { .app-topbar .menu-toggle { display: inline-flex; } }
+        @media (max-width: 760px) { .topbar-profile { font-size: 0; gap: 0; } }
+        @media (max-width: 760px) { .clients-heading { align-items: flex-start; flex-direction: column; } .client-toolbar { align-items: stretch; flex-direction: column; } .client-toolbar select { width: 100%; } .client-pagination { align-items: flex-start; flex-direction: column; } }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="white">
-                <path d="M18.92 6.01C18.72 5.42 18.16 5,17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
-            </svg>
-            Car Rental
-        </div>
-        <nav>
-            <a href="/">Accueil</a>
-            <a href="/clients" class="active">Clients</a>
-            <a href="/vehicles">Véhicules</a>
-            <a href="/rentals">Contrats</a>
-            <a href="/dashboard">Dashboard</a>
-        </nav>
-        <div class="user-info">
-            <span>Jean Razafy (Agent)</span>
-            <a href="/logout" style="color: #b0b0b0; text-decoration: none;">Déconnexion</a>
-        </div>
-    </header>
-    
-    <main>
-        <div class="page-header">
-            <h1>Clients</h1>
-            <a href="/clients/new" class="btn-primary">+ Nouveau client</a>
-        </div>
-        
-        <div class="filters">
-            <div class="search-box">
-                <input type="text" placeholder="Rechercher (nom, prénom, téléphone, permis)...">
+<body class="has-sidebar">
+    <a href="#main-content" class="skip-to-content">Aller au contenu principal</a>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="primary-navigation" aria-label="Navigation principale">
+            <a href="/" class="logo sidebar-brand">
+                <span class="brand-mark" aria-hidden="true">CR</span>
+                <span>Car<span class="brand-light">Rental</span><small>GESTION DE FLOTTE</small></span>
+            </a>
+            <div class="sidebar-section-label">ESPACE DE TRAVAIL</div>
+            <nav class="nav-bar">
+                <a href="/" class="nav-item"><span aria-hidden="true">⌂</span><span class="nav-label">Vue d’ensemble</span></a>
+                <a href="/rentals" class="nav-item"><span aria-hidden="true">▣</span><span class="nav-label">Contrats</span></a>
+                <a href="/vehicles" class="nav-item"><span aria-hidden="true">▱</span><span class="nav-label">Véhicules</span></a>
+                <a href="/clients" class="nav-item active" aria-current="page"><span aria-hidden="true">♙</span><span class="nav-label">Clients</span></a>
+                <a href="/dashboard" class="nav-item"><span aria-hidden="true">▥</span><span class="nav-label">Tableau de bord</span></a>
+            </nav>
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-user">
+                <span class="user-avatar">J</span>
+                <span class="sidebar-user-copy"><strong>Jean Razafy</strong><small>Agent</small></span>
             </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="primary-navigation">☰</button>
+                <div class="topbar-context">
+                    <span class="topbar-eyebrow">CAR RENTAL / ESPACE DE GESTION</span>
+                    <strong>Gestion des clients</strong>
+                </div>
+                <a href="/profile" class="topbar-profile">Mon profil <span class="user-avatar">J</span></a>
+            </header>
+
+            <main id="main-content" class="workspace-main">
+                <div class="page-header clients-heading">
+                    <div>
+                        <span class="landing-kicker">CARNET DE CLIENTÈLE</span>
+                        <h1>Clients</h1>
+                        <p>Retrouvez et gérez les dossiers de votre clientèle.</p>
+                        <span class="clients-count"><strong>25 clients</strong> enregistrés</span>
+                    </div>
+                    <a href="/clients/new" class="btn btn-primary">＋ Nouveau client</a>
+                </div>
+
+                <form class="client-toolbar" action="/clients" method="get">
+                    <label class="client-search" for="client-search">
+                        <span aria-hidden="true">⌕</span>
+                        <input id="client-search" type="search" name="q" placeholder="Nom, téléphone, e-mail ou permis…">
+                    </label>
+                    <select aria-label="Filtrer par statut" name="status">
+                        <option value="">Tous les clients</option>
+                        <option value="active">Dossiers actifs</option>
+                        <option value="new">Récemment ajoutés</option>
+                    </select>
+                    <button class="btn" type="submit">Rechercher</button>
+                </form>
+
+                <div class="clients-table-wrap">
+                    <table class="clients-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Client</th>
+                                <th scope="col">Téléphone</th>
+                                <th scope="col">E-mail</th>
+                                <th scope="col">N° de permis</th>
+                                <th scope="col">Statut</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="client-name"><span class="client-avatar">JR</span><span><strong>Jean Razafy</strong><small>Client depuis août 2026</small></span></span></td>
+                                <td>034 12 345 67</td>
+                                <td>jean.razafy@email.com</td>
+                                <td>123456789</td>
+                                <td><span class="client-status">Actif</span></td>
+                                <td><span class="client-actions"><a href="/clients/1">Consulter</a><a href="/clients/1/edit">Modifier</a></span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="client-name"><span class="client-avatar">ML</span><span><strong>Marie Lemaire</strong><small>Cliente depuis juin 2026</small></span></span></td>
+                                <td>034 98 765 43</td>
+                                <td>marie.lemaire@email.com</td>
+                                <td>987654321</td>
+                                <td><span class="client-status">Actif</span></td>
+                                <td><span class="client-actions"><a href="/clients/2">Consulter</a><a href="/clients/2/edit">Modifier</a></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="client-pagination" aria-label="Pagination des clients">
+                    <span>Affichage de 1 à 10 sur 25 clients</span>
+                    <div class="client-pages">
+                        <a href="/clients?page=1" aria-current="page">1</a>
+                        <a href="/clients?page=2">2</a>
+                        <a href="/clients?page=3">3</a>
+                        <a href="/clients?page=2" aria-label="Page suivante">→</a>
+                    </div>
+                </nav>
+            </main>
         </div>
-        
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th class="sortable">Nom ▼</th>
-                        <th class="sortable">Prénom</th>
-                        <th>Téléphone</th>
-                        <th>Email</th>
-                        <th>N° Permis</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Razafy</td>
-                        <td>Jean</td>
-                        <td>034 12 345 67</td>
-                        <td>jean@email.com</td>
-                        <td>123456789</td>
-                        <td class="actions">
-                            <a href="/clients/1" class="btn-action btn-view">Voir</a>
-                            <a href="/clients/1/edit" class="btn-action btn-edit">Modifier</a>
-                            <a href="/clients/1/delete" class="btn-action btn-delete">Supprimer</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Lemaire</td>
-                        <td>Marie</td>
-                        <td>034 98 765 43</td>
-                        <td>marie@email.com</td>
-                        <td>987654321</td>
-                        <td class="actions">
-                            <a href="/clients/2" class="btn-action btn-view">Voir</a>
-                            <a href="/clients/2/edit" class="btn-action btn-edit">Modifier</a>
-                            <a href="/clients/2/delete" class="btn-action btn-delete">Supprimer</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        
-        <div class="pagination">
-            <span>Affichage 1-10 sur 25 résultats</span>
-            <div class="pagination-links">
-                <a href="#" class="active">1</a>
-                <a href="#">2</a>
-                <a href="#">3</a>
-                <a href="#">Suivant →</a>
-            </div>
-        </div>
-    </main>
+    </div>
+    <button type="button" class="sidebar-backdrop" aria-label="Fermer le menu"></button>
+    <script src="../../public/assets/js/app.js"></script>
 </body>
 </html>

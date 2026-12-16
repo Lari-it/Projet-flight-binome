@@ -36,7 +36,7 @@ class VehicleController {
             $content .= '<a class="btn btn-primary" href="/vehicles/new">+ Nouveau véhicule</a>';
         }
         $content .= '</div>';
-        $content .= '<p class="vehicle-image-note">Les photos sont des illustrations ; elles peuvent ne pas représenter exactement le véhicule présenté.</p>';
+        $content .= '<p class="vehicle-image-note">Les photos sont des illustrations ; elles peuvent ne pas représenter exactement le véhicule présenté. <a href="/assets/images/vehicles/credits.html">Crédits et licences</a></p>';
 
         $content .= '<form class="vehicle-filters" method="GET" action="/vehicles">';
         $content .= '<input type="search" name="q" value="' . e($q) . '" placeholder="Rechercher une plaque, marque ou modèle..." aria-label="Rechercher un véhicule">';
