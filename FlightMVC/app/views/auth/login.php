@@ -1,6 +1,6 @@
 <?php
 $content = '
-<div class="flex items-center justify-center" style="min-height: calc(100vh - 80px); background: linear-gradient(135deg, var(--color-bg-primary) 0%, #1a1a2e 100%);">
+<div class="auth-page flex items-center justify-center" style="min-height: calc(100vh - 80px);">
     <div style="width: 100%; max-width: 420px; padding: 48px;">
         <div style="text-align: center; margin-bottom: 48px;">
             <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: var(--color-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -12,16 +12,16 @@ $content = '
             <p class="subtitle">Connectez-vous à votre espace</p>
         </div>
         
-        <form method="POST" action="/login" style="background: rgba(26, 26, 26, 0.9); backdrop-filter: blur(10px); padding: 40px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1);">
+        <form class="auth-form" method="POST" action="/login">
             ' . csrf_field() . '
             <div class="form-group">
                 <label for="email">Email</label>
-                <input type="email" id="email" name="email" value="' . e(old('email')) . '" placeholder="votre@email.com" required style="background: rgba(42, 42, 42, 0.8);">
+                <input type="email" id="email" name="email" value="' . e(old('email')) . '" placeholder="votre@email.com" required>
             </div>
             
             <div class="form-group">
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required style="background: rgba(42, 42, 42, 0.8);">
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
             </div>
             
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">

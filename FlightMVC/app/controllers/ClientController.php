@@ -324,7 +324,7 @@ class ClientController {
         $content .= '<p>Êtes-vous sûr de vouloir supprimer le client <strong>' . e($customer['last_name']) . ' ' . e($customer['first_name']) . '</strong> ?</p>';
         
         if ($hasRentals) {
-            $content .= '<p style="color: red;"><strong>Attention:</strong> Ce client a des contrats de location. La suppression est refusée.</p>';
+            $content .= '<p class="alert alert-error"><strong>Attention:</strong> Ce client a des contrats de location. La suppression est refusée.</p>';
             $content .= '<p><a href="/clients/' . $id . '">Retour</a></p>';
         } else {
             $content .= '<form method="POST" action="/clients/' . $id . '/delete">';

@@ -58,7 +58,7 @@ class DashboardController {
 
         // Late rentals alert
         if (!empty($kpi['late_rentals'])) {
-            $content .= '<div style="border: 2px solid #ff6b6b; padding: 10px; margin-bottom: 10px; background-color: #fff5f5;">';
+            $content .= '<div class="alert alert-error dashboard-alert">';
             $content .= '<h3>⚠️ Contrats en retard (' . count($kpi['late_rentals']) . ')</h3>';
             $content .= '<p>Des contrats n\'ont pas ete retournes a temps.</p>';
             $content .= '<table border="1" cellpadding="5">';
@@ -77,7 +77,7 @@ class DashboardController {
 
         // Low stock alert
         if (!empty($kpi['low_stock_categories'])) {
-            $content .= '<div style="border: 2px solid #ffa500; padding: 10px; margin-bottom: 10px; background-color: #fff8e6;">';
+            $content .= '<div class="alert alert-warning dashboard-alert">';
             $content .= '<h3>📦 Stock bas (' . count($kpi['low_stock_categories']) . ' categories)</h3>';
             $content .= '<p>Certaines categories ont moins de vehicules disponibles que le seuil defini.</p>';
             $content .= '<table border="1" cellpadding="5">';

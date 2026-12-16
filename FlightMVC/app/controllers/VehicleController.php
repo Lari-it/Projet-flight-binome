@@ -445,7 +445,7 @@ class VehicleController {
         $content .= '<p>Êtes-vous sûr de vouloir supprimer le véhicule <strong>' . e($vehicle['brand']) . ' ' . e($vehicle['model']) . '</strong> (' . e($vehicle['plate']) . ') ?</p>';
         
         if ($hasRentals) {
-            $content .= '<p style="color: red;"><strong>Attention:</strong> Ce véhicule apparaît dans des contrats de location. La suppression est refusée.</p>';
+            $content .= '<p class="alert alert-error"><strong>Attention:</strong> Ce véhicule apparaît dans des contrats de location. La suppression est refusée.</p>';
             $content .= '<p><a href="/vehicles/' . $id . '">Retour</a></p>';
         } else {
             $content .= '<form method="POST" action="/vehicles/' . $id . '/delete">';

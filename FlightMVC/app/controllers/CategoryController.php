@@ -204,7 +204,7 @@ class CategoryController {
         $content .= '<p>Êtes-vous sûr de vouloir supprimer la catégorie <strong>' . e($category['label']) . '</strong> ?</p>';
         
         if ($hasVehicles) {
-            $content .= '<p style="color: red;"><strong>Attention:</strong> Des véhicules sont rattachés à cette catégorie. La suppression est refusée.</p>';
+            $content .= '<p class="alert alert-error"><strong>Attention:</strong> Des véhicules sont rattachés à cette catégorie. La suppression est refusée.</p>';
             $content .= '<p><a href="/categories">Retour</a></p>';
         } else {
             $content .= '<form method="POST" action="/categories/' . $id . '/delete">';
