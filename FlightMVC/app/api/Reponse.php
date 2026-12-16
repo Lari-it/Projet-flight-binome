@@ -12,7 +12,7 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
-    public static function erreurV2(string $code, string $message, ?array $champs = null): void
+    public static function erreurV2(string $code, string $message, ?array $champs = null, int $httpStatus = 400): void
     {
         $response = [
             'erreur' => [
@@ -23,6 +23,6 @@ class Reponse
         if ($champs !== null) {
             $response['erreur']['champs'] = $champs;
         }
-        Flight::json($response, 400);
+        Flight::json($response, $httpStatus);
     }
 }

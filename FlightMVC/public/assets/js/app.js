@@ -62,12 +62,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Menu mobile toggle
     const menuToggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('.nav-bar');
+    const nav = menuToggle
+        ? document.getElementById(menuToggle.getAttribute('aria-controls'))
+        : null;
+    const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
     
     if (menuToggle && nav) {
         menuToggle.addEventListener('click', function() {
             const isOpen = nav.classList.toggle('mobile-open');
             this.setAttribute('aria-expanded', isOpen);
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.toggle('mobile-visible', isOpen);
+            }
         });
         
         menuToggle.addEventListener('keydown', function(e) {
@@ -82,14 +88,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
         link.addEventListener('click', function() {
-            if (window.innerWidth < 768 && nav) {
+            if (window.innerWidth <= 768 && nav) {
                 nav.classList.remove('mobile-open');
                 if (menuToggle) {
                     menuToggle.setAttribute('aria-expanded', 'false');
                 }
+                if (sidebarBackdrop) {
+                    sidebarBackdrop.classList.remove('mobile-visible');
+                }
             }
         });
     });
+
+    if (sidebarBackdrop && nav && menuToggle) {
+        sidebarBackdrop.addEventListener('click', function() {
+            nav.classList.remove('mobile-open');
+            sidebarBackdrop.classList.remove('mobile-visible');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.focus();
+        });
+    }
     
     // Close menu on Escape key
     document.addEventListener('keydown', function(e) {
@@ -98,6 +116,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (menuToggle) {
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuToggle.focus();
+            }
+            if (sidebarBackdrop) {
+                sidebarBackdrop.classList.remove('mobile-visible');
             }
         }
     });

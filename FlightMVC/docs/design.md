@@ -232,32 +232,33 @@ Ces maquettes servent de référence pour l'implémentation finale.
 - **Success, Error, Warning, Info** : Surface discrète, bordure latérale et texte de la couleur d'état
 
 ### Navigation
-- **Normal** : Icônes sur une surface transparente
+- **Employé connecté** : Barre latérale persistante avec libellés, regroupement des liens et profil en pied de menu
+- **Visiteur** : Barre supérieure avec liens d'accès et création de compte
 - **Survol** : Surface tonale, sans déplacement
-- **Actif** : Conteneur secondary tonal
+- **Actif** : Conteneur secondary tonal sur la barre latérale
 - **Focus** : Anneau visible, compatible avec la navigation clavier
 
 ---
 
 ## 9. Responsive
 
-### Mobile (< 768px)
-- Menu repliable (hamburger menu)
+### Mobile (≤ 768px)
+- La barre latérale devient un tiroir ouvert depuis la barre supérieure
+- La navigation visiteur devient un menu déroulant
 - Tableaux défilants horizontalement
 - Grid 1 colonne
-- Bottom tab bar pour navigation principale
 - Padding réduit
 - Taille de police adaptée
 
-### Tablet (768px - 1024px)
+### Tablet (769px - 1000px)
 - Grid 2 colonnes
-- Menu desktop
+- Barre latérale compacte
 - Tableaux avec scroll horizontal si nécessaire
 
-### Desktop (> 1024px)
+### Desktop (> 1000px)
 - Grid 3-4 colonnes
-- Menu desktop complet
-- Bottom tab bar masquée
+- Barre latérale complète et barre supérieure fixe
+- Zone de travail centrée dans l'espace restant
 
 ---
 
@@ -266,7 +267,7 @@ Ces maquettes servent de référence pour l'implémentation finale.
 ### Fonctionnalités JS (`public/assets/js/app.js`)
 - Désactivation du bouton submit après le premier clic (anti double envoi)
 - Fermeture des alertes
-- Menu mobile toggle
+- Menu mobile tiroir avec fermeture par sélection, clic extérieur ou touche Échap
 - Validation côté client (optionnelle, la validation serveur est obligatoire)
 
 ---

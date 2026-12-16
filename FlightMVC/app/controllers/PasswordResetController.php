@@ -100,7 +100,7 @@ class PasswordResetController {
         $stmt->execute([$tokenHash]);
         $reset = $stmt->fetch();
 
-        if ($reset === null) {
+        if ($reset === false) {
             flash('error', 'Ce lien de réinitialisation est invalide ou a expiré.');
             redirect('/forgot-password');
             return;

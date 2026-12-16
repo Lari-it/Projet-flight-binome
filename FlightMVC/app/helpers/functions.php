@@ -6,8 +6,8 @@ use flight\Engine;
 /**
  * Escape HTML output
  */
-function e(string $value): string {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+function e(string|int|float|bool|null $value): string {
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 /**
@@ -65,7 +65,7 @@ function verify_csrf_token(string $token): bool {
 /**
  * Get old input value
  */
-function old(string $key, $default = ''): string {
+function old(string $key, $default = '') {
     return $_SESSION['_old'][$key] ?? $default;
 }
 

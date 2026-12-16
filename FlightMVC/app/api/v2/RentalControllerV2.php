@@ -7,7 +7,7 @@ class RentalControllerV2
     {
         // Paramètres de pagination et filtre
         $page = max(1, (int) (Flight::request()->query['page'] ?? 1));
-        $limite = min(100, (int) (Flight::request()->query['limite'] ?? 10));
+        $limite = max(1, min(100, (int) (Flight::request()->query['limite'] ?? 10)));
         $decalage = ($page - 1) * $limite;
         $statut = Flight::request()->query['statut'] ?? null;
 
@@ -35,7 +35,7 @@ class RentalControllerV2
         $rental = Rental::trouver($id);
 
         if ($rental === null) {
-            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable');
+            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable', null, 404);
             return;
         }
 
@@ -99,7 +99,7 @@ class RentalControllerV2
 
         $rental = Rental::trouver($id);
         if ($rental === null) {
-            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable');
+            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable', null, 404);
             return;
         }
 
@@ -130,7 +130,7 @@ class RentalControllerV2
     {
         $rental = Rental::trouver($id);
         if ($rental === null) {
-            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable');
+            Reponse::erreurV2('RESSOURCE_INEXISTANTE', 'Location introuvable', null, 404);
             return;
         }
 

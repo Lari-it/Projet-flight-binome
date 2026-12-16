@@ -14,7 +14,7 @@ class AdminController {
         AuthMiddleware::check();
         
         if (!can('admin.users')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -41,8 +41,21 @@ class AdminController {
             $isSelf = $user['id'] === $currentUser['id'];
             
             if (!$isSelf) {
-                $content .= '<a href="/admin/users/' . $user['id'] . '/role">Changer rôle</a> ';
-                $content .= '<a href="/admin/users/' . $user['id'] . '/toggle">' . ($user['is_active'] ? 'Désactiver' : 'Activer') . '</a>';
+                $content .= '<form method="POST" action="/admin/users/' . (int) $user['id'] . '/role" class="admin-inline-form">';
+                $content .= csrf_field();
+                $content .= '<label class="sr-only" for="user-role-' . (int) $user['id'] . '">Rôle de ' . e($user['name']) . '</label>';
+                $content .= '<select id="user-role-' . (int) $user['id'] . '" name="role">';
+                foreach (['user' => 'Employé', 'manager' => 'Gestionnaire', 'admin' => 'Administrateur'] as $role => $label) {
+                    $selected = $user['role'] === $role ? ' selected' : '';
+                    $content .= '<option value="' . $role . '"' . $selected . '>' . $label . '</option>';
+                }
+                $content .= '</select>';
+                $content .= '<button type="submit" class="btn btn-action">Mettre à jour</button>';
+                $content .= '</form>';
+                $content .= '<form method="POST" action="/admin/users/' . (int) $user['id'] . '/toggle" class="admin-inline-form">';
+                $content .= csrf_field();
+                $content .= '<button type="submit" class="btn btn-action">' . ($user['is_active'] ? 'Désactiver' : 'Activer') . '</button>';
+                $content .= '</form>';
             } else {
                 $content .= '(Votre compte)';
             }
@@ -65,7 +78,7 @@ class AdminController {
         AuthMiddleware::check();
         
         if (!can('admin.users')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -81,7 +94,7 @@ class AdminController {
         
         $user = $this->userModel->findById($id);
         if ($user === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -111,7 +124,7 @@ class AdminController {
         AuthMiddleware::check();
         
         if (!can('admin.users')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -127,7 +140,7 @@ class AdminController {
         
         $user = $this->userModel->findById($id);
         if ($user === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }

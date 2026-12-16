@@ -17,7 +17,7 @@ class PreferenceController {
         $content = '<h1>Preferences</h1>';
 
         $content .= '<form method="POST" action="/preferences">';
-        $content .= CsrfMiddleware::input();
+        $content .= csrf_field();
         $content .= '<label>Langue:</label> ';
         $content .= '<select name="language">';
         $content .= '<option value="fr"' . ($pref['language'] === 'fr' ? ' selected' : '') . '>Francais</option>';

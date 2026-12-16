@@ -216,7 +216,7 @@ class ProfileController {
         $stmt->execute([$userId, $tokenHash]);
         $request = $stmt->fetch();
 
-        if ($request === null) {
+        if ($request === false) {
             flash('error', 'Ce lien de confirmation est invalide ou a expiré.');
             redirect('/profile');
             return;

@@ -125,7 +125,7 @@ class VehicleController {
         
         $vehicle = $this->vehicleModel->find($id);
         if ($vehicle === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -172,7 +172,7 @@ class VehicleController {
         AuthMiddleware::check();
         
         if (!can('vehicles.create')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -254,7 +254,9 @@ class VehicleController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Nouveau Véhicule</h1>';
         $content .= '<form method="POST" action="/vehicles" data-save-form>';
@@ -296,14 +298,14 @@ class VehicleController {
         AuthMiddleware::check();
         
         if (!can('vehicles.edit')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $vehicle = $this->vehicleModel->find($id);
         if ($vehicle === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -385,7 +387,9 @@ class VehicleController {
             }
         }
         
-        clear_old_input();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
         
         $content = '<h1>Modifier Véhicule</h1>';
         $content .= '<form method="POST" action="/vehicles/' . $id . '" data-save-form>';
@@ -427,14 +431,14 @@ class VehicleController {
         AuthMiddleware::check();
         
         if (!can('vehicles.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $vehicle = $this->vehicleModel->find($id);
         if ($vehicle === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -462,7 +466,7 @@ class VehicleController {
         AuthMiddleware::check();
         
         if (!can('vehicles.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -471,7 +475,7 @@ class VehicleController {
         
         $vehicle = $this->vehicleModel->find($id);
         if ($vehicle === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }

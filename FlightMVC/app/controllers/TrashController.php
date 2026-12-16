@@ -14,7 +14,7 @@ class TrashController {
         AuthMiddleware::check();
         
         if (!can('trash')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -54,8 +54,10 @@ class TrashController {
                 $content .= '<td>' . e($customer['phone']) . '</td>';
                 $content .= '<td>' . format_date($customer['deleted_at']) . '</td>';
                 $content .= '<td>';
-                $content .= '<a href="/trash/customer/' . $customer['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/customer/' . $customer['id'] . '/purge">Supprimer définitivement</a>';
+                $content .= '<form method="POST" action="/trash/customer/' . $customer['id'] . '/restore" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Restaurer</button></form> ';
+                $content .= '<form method="POST" action="/trash/customer/' . $customer['id'] . '/purge" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Supprimer définitivement</button></form>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -75,8 +77,10 @@ class TrashController {
                 $content .= '<td>' . e($vehicle['model']) . '</td>';
                 $content .= '<td>' . format_date($vehicle['deleted_at']) . '</td>';
                 $content .= '<td>';
-                $content .= '<a href="/trash/vehicle/' . $vehicle['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/vehicle/' . $vehicle['id'] . '/purge">Supprimer définitivement</a>';
+                $content .= '<form method="POST" action="/trash/vehicle/' . $vehicle['id'] . '/restore" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Restaurer</button></form> ';
+                $content .= '<form method="POST" action="/trash/vehicle/' . $vehicle['id'] . '/purge" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Supprimer définitivement</button></form>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -96,8 +100,10 @@ class TrashController {
                 $content .= '<td>' . format_date($rental['start_date']) . ' - ' . format_date($rental['end_date']) . '</td>';
                 $content .= '<td>' . format_date($rental['deleted_at']) . '</td>';
                 $content .= '<td>';
-                $content .= '<a href="/trash/rental/' . $rental['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/rental/' . $rental['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '<form method="POST" action="/trash/rental/' . $rental['id'] . '/restore" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Restaurer</button></form> ';
+                $content .= '<form method="POST" action="/trash/rental/' . $rental['id'] . '/purge" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Supprimer définitivement</button></form>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -116,8 +122,10 @@ class TrashController {
                 $content .= '<td>' . e($category['description'] ?? '') . '</td>';
                 $content .= '<td>' . format_date($category['deleted_at']) . '</td>';
                 $content .= '<td>';
-                $content .= '<a href="/trash/category/' . $category['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/category/' . $category['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '<form method="POST" action="/trash/category/' . $category['id'] . '/restore" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Restaurer</button></form> ';
+                $content .= '<form method="POST" action="/trash/category/' . $category['id'] . '/purge" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Supprimer définitivement</button></form>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -137,8 +145,10 @@ class TrashController {
                 $content .= '<td>' . e($agency['address'] ?? '') . '</td>';
                 $content .= '<td>' . format_date($agency['deleted_at']) . '</td>';
                 $content .= '<td>';
-                $content .= '<a href="/trash/agency/' . $agency['id'] . '/restore">Restaurer</a> ';
-                $content .= '<a href="/trash/agency/' . $agency['id'] . '/purge">Supprimer definitivement</a>';
+                $content .= '<form method="POST" action="/trash/agency/' . $agency['id'] . '/restore" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Restaurer</button></form> ';
+                $content .= '<form method="POST" action="/trash/agency/' . $agency['id'] . '/purge" class="admin-inline-form">';
+                $content .= csrf_field() . '<button type="submit">Supprimer définitivement</button></form>';
                 $content .= '</td>';
                 $content .= '</tr>';
             }
@@ -154,7 +164,7 @@ class TrashController {
         AuthMiddleware::check();
         
         if (!can('trash')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -163,7 +173,7 @@ class TrashController {
         
         $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -173,7 +183,7 @@ class TrashController {
         $stmt->execute([$id]);
         $item = $stmt->fetch();
         
-        if ($item === null) {
+        if ($item === false) {
             flash('error', 'Élément introuvable dans la corbeille.');
             redirect('/trash');
             return;
@@ -183,7 +193,7 @@ class TrashController {
         if ($table === 'rental') {
             $stmt = $this->db->prepare('SELECT * FROM customer WHERE id = ? AND deleted_at IS NULL');
             $stmt->execute([$item['customer_id']]);
-            if ($stmt->fetch() === null) {
+            if ($stmt->fetch() === false) {
                 flash('error', 'Impossible de restaurer ce contrat car le client a été supprimé.');
                 redirect('/trash');
                 return;
@@ -194,7 +204,7 @@ class TrashController {
         if ($table === 'category') {
             $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
             $stmt->execute([$id]);
-            if ($stmt->fetch() !== null) {
+            if ($stmt->fetch() !== false) {
                 flash('error', 'Impossible de restaurer cette categorie car des vehicules y sont lies.');
                 redirect('/trash');
                 return;
@@ -205,7 +215,7 @@ class TrashController {
         if ($table === 'agency') {
             $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
             $stmt->execute([$id]);
-            if ($stmt->fetch() !== null) {
+            if ($stmt->fetch() !== false) {
                 flash('error', 'Impossible de restaurer cette agence car des vehicules y sont lies.');
                 redirect('/trash');
                 return;
@@ -225,7 +235,7 @@ class TrashController {
         AuthMiddleware::check();
         
         if (!can('trash')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -234,7 +244,7 @@ class TrashController {
         
         $allowedTables = ['customer', 'vehicle', 'rental', 'category', 'agency'];
         if (!in_array($table, $allowedTables, true)) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -244,7 +254,7 @@ class TrashController {
         $stmt->execute([$id]);
         $item = $stmt->fetch();
         
-        if ($item === null) {
+        if ($item === false) {
             flash('error', 'Élément introuvable dans la corbeille.');
             redirect('/trash');
             return;
@@ -260,7 +270,7 @@ class TrashController {
         if ($table === 'category') {
             $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE category_id = ? AND deleted_at IS NULL');
             $stmt->execute([$id]);
-            if ($stmt->fetch() !== null) {
+            if ($stmt->fetch() !== false) {
                 flash('error', 'Impossible de supprimer definitivement cette categorie car des vehicules y sont lies.');
                 redirect('/trash');
                 return;
@@ -271,7 +281,7 @@ class TrashController {
         if ($table === 'agency') {
             $stmt = $this->db->prepare('SELECT * FROM vehicle WHERE agency_id = ? AND deleted_at IS NULL');
             $stmt->execute([$id]);
-            if ($stmt->fetch() !== null) {
+            if ($stmt->fetch() !== false) {
                 flash('error', 'Impossible de supprimer definitivement cette agence car des vehicules y sont lies.');
                 redirect('/trash');
                 return;

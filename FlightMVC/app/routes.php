@@ -294,7 +294,8 @@ Flight::map('notFound', function() {
     if (str_starts_with($url, '/api')) {
         Flight::json(['erreur' => 'Route introuvable'], 404);
     } else {
-        http_response_code(404);
+        ob_start();
         require __DIR__ . '/views/errors/404.php';
+        Flight::halt(404, (string) ob_get_clean());
     }
 });

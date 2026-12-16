@@ -49,9 +49,13 @@ class CategoryController {
         AuthMiddleware::check();
         
         if (!can('categories.create')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
         }
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -94,9 +98,6 @@ class CategoryController {
             }
         }
         
-        clear_old_input();
-
-        $errors = old('errors', []);
         $content = '<h1>Nouvelle Catégorie</h1>';
         $content .= '<form method="POST" action="/categories">';
         $content .= csrf_field();
@@ -114,14 +115,18 @@ class CategoryController {
         AuthMiddleware::check();
         
         if (!can('categories.edit')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
-        
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            clear_old_input();
+        }
+
         $category = $this->categoryModel->find($id);
         if ($category === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -166,9 +171,6 @@ class CategoryController {
             }
         }
         
-        clear_old_input();
-
-        $errors = old('errors', []);
         $content = '<h1>Modifier Catégorie</h1>';
         $content .= '<form method="POST" action="/categories/' . $id . '">';
         $content .= csrf_field();
@@ -186,14 +188,14 @@ class CategoryController {
         AuthMiddleware::check();
         
         if (!can('categories.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
         
         $category = $this->categoryModel->find($id);
         if ($category === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
@@ -221,7 +223,7 @@ class CategoryController {
         AuthMiddleware::check();
         
         if (!can('categories.delete')) {
-            http_response_code(403);
+            Flight::response()->status(403);
             require __DIR__ . '/../views/errors/403.php';
             return;
         }
@@ -230,7 +232,7 @@ class CategoryController {
         
         $category = $this->categoryModel->find($id);
         if ($category === null) {
-            http_response_code(404);
+            Flight::response()->status(404);
             require __DIR__ . '/../views/errors/404.php';
             return;
         }
